@@ -151,6 +151,29 @@ class _RegisterFormState extends State<RegisterForm>{
 
               confirm:confirm,
               address:address,
+              passwordValidator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'من فضلك أدخل كلمة المرور';
+                }
+
+                if (value.length < 8) {
+                  return 'كلمة المرور يجب ألا تقل عن 8 أحرف';
+                }
+
+                return null;
+              },
+
+              confirmPasswordValidator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'من فضلك أكد كلمة المرور';
+                }
+
+                if (value != password.text) {
+                  return 'كلمتا المرور غير متطابقتين';
+                }
+
+                return null;
+              },
 
 
             ),

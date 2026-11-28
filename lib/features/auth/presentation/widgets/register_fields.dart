@@ -12,7 +12,8 @@ class RegisterFields extends StatelessWidget{
   final TextEditingController password;
   final TextEditingController confirm;
   final TextEditingController address;
-
+  final String? Function(String?)? passwordValidator;
+  final String? Function(String?)? confirmPasswordValidator;
 
 
   const RegisterFields({
@@ -24,6 +25,8 @@ class RegisterFields extends StatelessWidget{
     required this.phone,
     required this.password,
     required this.confirm, required this.address,
+    required this.passwordValidator,
+    required this.confirmPasswordValidator,
 
 
   });
@@ -110,6 +113,8 @@ class RegisterFields extends StatelessWidget{
           controller:password,
 
           isPassword:true, hint: '',
+          validator: passwordValidator,
+
 
         ),
 
@@ -126,6 +131,8 @@ class RegisterFields extends StatelessWidget{
           controller:confirm,
 
           isPassword:true, hint: '',
+          validator: confirmPasswordValidator,
+
 
         ),
 
