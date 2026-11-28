@@ -116,7 +116,6 @@ class _RegisterFormState extends State<RegisterForm>{
             const SizedBox(height:20),
 
 
-
             RoleSelector(
 
               selectedRole: role,
