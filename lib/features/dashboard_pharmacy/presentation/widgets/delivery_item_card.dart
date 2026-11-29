@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:pharmacy_app/features/new_order/data/models/order_modal.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../data/modal/all_order_modal.dart';
 import '../widgets/delivery_list.dart';
 
-/// شاشة الصيدلي: المنتجات في الطريق + المنتجات اللي وصلت
 class DeliveryTrackingScreen extends StatelessWidget {
   final List<AllOrderModal>? items;
 

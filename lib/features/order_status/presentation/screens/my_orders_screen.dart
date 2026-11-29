@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/orders_palette.dart';
@@ -81,9 +80,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
   Widget _buildOrdersContent(OrderHistorySuccess state) {
     final all = state.orders;
 
-    final pending = all
-        .where((order) => order.isActive)
-        .toList();
+    final pending = all.where((order) => order.isActive).toList();
 
     final visible = _tab == 0 ? all : pending;
 
@@ -98,15 +95,11 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
             title: 'طلباتي',
             onBack: () => Navigator.maybePop(context),
           ),
-
           const SizedBox(height: 16),
-
           PendingOrdersBanner(
             pendingCount: pending.length,
           ),
-
           const SizedBox(height: 16),
-
           OrdersTabs(
             selectedIndex: _tab,
             allCount: all.length,
@@ -115,9 +108,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
               setState(() => _tab = index);
             },
           ),
-
           const SizedBox(height: 16),
-
           const Text(
             'سجل الطلبات',
             style: TextStyle(
@@ -126,14 +117,12 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
               color: OrdersPalette.textDark,
             ),
           ),
-
           const SizedBox(height: 12),
-
           if (visible.isEmpty)
             _buildEmptyState()
           else
             ...visible.map(
-                  (order) => OrderCard(order: order),
+              (order) => OrderCard(order: order),
             ),
         ],
       ),

@@ -21,8 +21,7 @@ class pharmacyResponsible extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('🧑‍⚕️',
-                  style: TextStyle(fontSize: 28)),
+              Text('🧑‍⚕️', style: TextStyle(fontSize: 28)),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -33,22 +32,17 @@ class pharmacyResponsible extends StatelessWidget {
                           color: Color(0xFF111827))),
                   SizedBox(height: 4),
                   Row(children: [
-                    Text('⭐',
-                        style: TextStyle(fontSize: 12)),
+                    Text('⭐', style: TextStyle(fontSize: 12)),
                     SizedBox(width: 4),
                     Text('4.5',
-                        style: TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF6B7280))),
+                        style:
+                            TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
                     SizedBox(width: 6),
-                    Text('•',
-                        style: TextStyle(
-                            color: Color(0xFF9CA3AF))),
+                    Text('•', style: TextStyle(color: Color(0xFF9CA3AF))),
                     SizedBox(width: 6),
                     Text('١٢٠+ طلب',
-                        style: TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF6B7280))),
+                        style:
+                            TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
                   ]),
                 ],
               ),
@@ -61,8 +55,7 @@ class pharmacyResponsible extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Text('شارع الجمهورية - وسط البلد',
-                  style: TextStyle(
-                      fontSize: 13, color: Color(0xFF374151))),
+                  style: TextStyle(fontSize: 13, color: Color(0xFF374151))),
               SizedBox(width: 6),
               Text('📍', style: TextStyle(fontSize: 13)),
             ],
@@ -85,8 +78,7 @@ class pharmacyResponsible extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Text('وقت التوصيل المتوقع: ٢٠ دقيقة',
-                  style: TextStyle(
-                      fontSize: 13, color: Color(0xFF374151))),
+                  style: TextStyle(fontSize: 13, color: Color(0xFF374151))),
               SizedBox(width: 6),
               Text('🕐', style: TextStyle(fontSize: 13)),
             ],

@@ -22,7 +22,6 @@ class PharmacyProfile {
   });
 }
 
-
 class PharmacyModel {
   final String id;
   final PharmacyLocalizedText name;

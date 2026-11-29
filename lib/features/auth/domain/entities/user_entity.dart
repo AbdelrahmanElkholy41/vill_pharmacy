@@ -14,7 +14,6 @@ class UserEntity extends Equatable {
   final UserRole role;
   final String? address;
 
-
 // null لو Customer
 // فيه ID لو Pharmacist عنده Pharmacy
   final String? pharmacyId;
@@ -25,7 +24,8 @@ class UserEntity extends Equatable {
     required this.name,
     required this.phone,
     required this.role,
-    this.pharmacyId,  this.address,
+    this.pharmacyId,
+    this.address,
   });
 
   bool get isPharmacist => role == UserRole.pharmacist;
@@ -44,7 +44,7 @@ class UserEntity extends Equatable {
         phone,
         role,
         pharmacyId,
-    address,
+        address,
       ];
 }
 
@@ -66,13 +66,13 @@ class RegisterEntity {
   final UserRole role;
   final String address;
 
-
   RegisterEntity({
     required this.fullName,
     required this.email,
     required this.phone,
     required this.password,
-    required this.role, required this.address,
+    required this.role,
+    required this.address,
   });
 }
 

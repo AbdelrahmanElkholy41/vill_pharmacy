@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -32,36 +30,33 @@ class RoleGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     switch (user.role) {
-
-    // =========================
-    // Customer
-    // =========================
+      // =========================
+      // Customer
+      // =========================
 
       case UserRole.customer:
         return BlocProvider(
-          create: (_) => PharmacyNearCubit(PharmacyNearbyRepositoryImp(
-              NearByPharmacyRemotDataSourceImp(
-                Dio(),
-                AuthLocalDataSourceImpl(),
-              ))),
+          create: (_) => PharmacyNearCubit(
+              PharmacyNearbyRepositoryImp(NearByPharmacyRemotDataSourceImp(
+            Dio(),
+            AuthLocalDataSourceImpl(),
+          ))),
           child: CustomerHomeScreen(
             onDashboard: () {},
             onNewOrder: () {},
             onTrack: () {},
-            userRole:user.role, user: user,
-
+            userRole: user.role,
+            user: user,
           ),
         );
 
-
-
-    // =========================
-    // Pharmacist
-    // =========================
+      // =========================
+      // Pharmacist
+      // =========================
 
       case UserRole.pharmacist:
 
-      // عنده pharmacyId
+        // عنده pharmacyId
         if (user.pharmacyId != null) {
           return const PharmacistDashboardGate();
         }
@@ -70,9 +65,9 @@ class RoleGate extends StatelessWidget {
         // نشوف هل عندنا Pharmacy محفوظة في الـ cache
         return const PharmacistCacheGate();
 
-    // =========================
-    // Super Admin
-    // =========================
+      // =========================
+      // Super Admin
+      // =========================
 
       case UserRole.super_admin:
         // TODO: Handle this case.
@@ -80,7 +75,6 @@ class RoleGate extends StatelessWidget {
     }
   }
 }
-
 
 // =====================================================
 // Pharmacist Cache Gate
@@ -106,7 +100,6 @@ class PharmacistCacheGate extends StatelessWidget {
     return FutureBuilder<bool>(
       future: _hasCachedPharmacy(),
       builder: (context, snapshot) {
-
         // لسه بنقرأ من الـ storage
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const CupertinoActivityIndicator();
@@ -139,7 +132,6 @@ class PharmacistCacheGate extends StatelessWidget {
     );
   }
 }
-
 
 // =====================================================
 // Pharmacist Dashboard

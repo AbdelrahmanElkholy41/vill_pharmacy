@@ -5,29 +5,22 @@ import '../datasource/auth_local_data_source.dart';
 import '../datasource/auth_remote_data_source.dart';
 import '../models/login_request_model.dart';
 import '../models/regester_request_modal.dart';
-import '../models/user_model.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
-
   final AuthRemoteDataSource remoteDataSource;
   final AuthLocalDataSource localDataSource;
 
   AuthRepositoryImpl(
-      this.remoteDataSource,
-      this.localDataSource,
-      );
-
+    this.remoteDataSource,
+    this.localDataSource,
+  );
 
   @override
   Future<AuthResponseEntity> login(LoginEntity request) async {
-
-
     final loginRequest = LoginRequestModel(
       email: request.email,
       password: request.password,
     );
-
-
 
     final response = await remoteDataSource.login(loginRequest);
 
@@ -48,26 +41,20 @@ class AuthRepositoryImpl implements AuthRepository {
       accessToken: response.data.accessToken,
       refreshToken: response.data.refreshToken,
     );
-
   }
-
 
   @override
   Future<AuthResponseEntity> register(RegisterEntity request) async {
-
-
-
     final registerRequest = registerRequestModel(
       fullName: request.fullName,
       email: request.email,
       phone: request.phone,
       password: request.password,
-      role: request.role, address: request.address,
-
+      role: request.role,
+      address: request.address,
     );
 
     final response = await remoteDataSource.register(registerRequest);
-
 
     await localDataSource.saveAccessToken(
       response.data.accessToken,
@@ -86,22 +73,18 @@ class AuthRepositoryImpl implements AuthRepository {
       accessToken: response.data.accessToken,
       refreshToken: response.data.refreshToken,
     );
-
-
   }
+
   @override
   Future<void> logout() async {
     final token = await localDataSource.getAccessToken();
     final retoken = await localDataSource.getRefreshToken();
 
-    if (retoken != null) {
-
-    }
+    if (retoken != null) {}
     if (token != null) {
       await remoteDataSource.logout(token);
     }
 
     await localDataSource.clearTokens();
   }
-
 }

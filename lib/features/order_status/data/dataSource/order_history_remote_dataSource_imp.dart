@@ -1,12 +1,10 @@
-
 import 'package:dio/dio.dart';
 
 import '../../../auth/data/datasource/auth_local_data_source.dart';
 import '../modal/order_history_customer.dart';
 import 'order_history_remote_dataSource.dart';
 
-class OrderHistoryRemoteDatasourceImp
-    implements OrderHistoryRemoteDatasource {
+class OrderHistoryRemoteDatasourceImp implements OrderHistoryRemoteDatasource {
   final Dio dio;
   final AuthLocalDataSource localDataSource;
 
@@ -38,14 +36,15 @@ class OrderHistoryRemoteDatasourceImp
       return items
           .map(
             (item) => OrderHistoryModel.fromJson(
-          item as Map<String, dynamic>,
-        ),
-      )
+              item as Map<String, dynamic>,
+            ),
+          )
           .toList();
     } on DioException {
       rethrow;
     }
   }
+
   @override
   Future<void> orderDelivered(String orderId) async {
     final token = await localDataSource.getAccessToken();

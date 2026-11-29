@@ -1,12 +1,9 @@
-
-
 import 'package:dio/dio.dart';
 
 import '../../features/auth/data/datasource/auth_local_data_source.dart';
 
 class DioClient {
-  static const String baseUrl =
-      'https://pharmacy-nu-ivory.vercel.app/api/v1';
+  static const String baseUrl = 'https://pharmacy-nu-ivory.vercel.app/api/v1';
 
   final AuthLocalDataSource localDataSource;
 
@@ -47,10 +44,9 @@ class DioClient {
         onRequest: (options, handler) async {
           final path = options.path;
 
-          final isAuthRequest =
-              path.contains('/auth/login') ||
-                  path.contains('/auth/register') ||
-                  path.contains('/auth/refresh');
+          final isAuthRequest = path.contains('/auth/login') ||
+              path.contains('/auth/register') ||
+              path.contains('/auth/refresh');
 
           if (!isAuthRequest) {
             final token = await localDataSource.getAccessToken();
@@ -62,7 +58,6 @@ class DioClient {
 
           handler.next(options);
         },
-
         onError: (error, handler) async {
           final request = error.requestOptions;
 
@@ -70,11 +65,9 @@ class DioClient {
 
           final alreadyRetried = request.extra['retried'] == true;
 
-          final isRefreshRequest =
-          request.path.contains('/auth/refresh');
+          final isRefreshRequest = request.path.contains('/auth/refresh');
 
-          final isLoginRequest =
-          request.path.contains('/auth/login');
+          final isLoginRequest = request.path.contains('/auth/login');
 
           if (!isUnauthorized ||
               alreadyRetried ||
@@ -90,8 +83,7 @@ class DioClient {
               return handler.next(error);
             }
 
-            request.headers['Authorization'] =
-            'Bearer $newAccessToken';
+            request.headers['Authorization'] = 'Bearer $newAccessToken';
 
             request.extra['retried'] = true;
 

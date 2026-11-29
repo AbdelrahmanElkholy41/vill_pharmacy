@@ -73,8 +73,7 @@ class PrescriptionUploadTile extends StatelessWidget {
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.camera_alt_outlined,
-                color: Color(0xFF6B7280), size: 20),
+            Icon(Icons.camera_alt_outlined, color: Color(0xFF6B7280), size: 20),
             SizedBox(width: 8),
             Text(
               'رفع صورة روشتة',

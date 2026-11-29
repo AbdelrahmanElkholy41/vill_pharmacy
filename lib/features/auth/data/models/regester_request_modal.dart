@@ -13,7 +13,8 @@ class registerRequestModel {
     required this.password,
     required this.fullName,
     required this.phone,
-    required this.role, required this.address,
+    required this.role,
+    required this.address,
   });
 
   Map<String, dynamic> toJson() {
@@ -26,5 +27,4 @@ class registerRequestModel {
       'address': address,
     };
   }
-
 }

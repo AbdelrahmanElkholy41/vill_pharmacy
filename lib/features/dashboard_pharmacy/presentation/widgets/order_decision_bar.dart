@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+
 class OrderDecisionBar extends StatelessWidget {
   final VoidCallback onAccept;
   final VoidCallback onReject;
@@ -28,7 +29,6 @@ class OrderDecisionBar extends StatelessWidget {
         top: false,
         child: Row(
           children: [
-
             const SizedBox(width: 12),
             Expanded(
               flex: 2,
@@ -57,6 +57,4 @@ class OrderDecisionBar extends StatelessWidget {
       ),
     );
   }
-
-
 }

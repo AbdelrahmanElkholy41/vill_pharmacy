@@ -19,8 +19,9 @@ class AppStart extends StatelessWidget {
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, state) {
         if (state is AuthAuthenticated) {
-          return RoleGate(user: state.user,);
-
+          return RoleGate(
+            user: state.user,
+          );
         }
 
         if (state is AuthUnauthenticated) {

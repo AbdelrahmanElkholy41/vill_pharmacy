@@ -33,4 +33,3 @@ class NewOrderBadge extends StatelessWidget {
     );
   }
 }
-

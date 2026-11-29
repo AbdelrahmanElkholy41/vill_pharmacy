@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pharmacy_app/features/order_status/data/repoistory/order_history_repoistory.dart';
@@ -6,7 +5,7 @@ import 'package:pharmacy_app/features/order_status/data/repoistory/order_history
 import 'order_history_stats.dart';
 
 class OrderHistoryCubit extends Cubit<OrderHistoryState> {
-final OrderHistoryRepoistory historyRepoistory;
+  final OrderHistoryRepoistory historyRepoistory;
   OrderHistoryCubit(this.historyRepoistory)
       : super(const OrderHistoryInitial());
 
@@ -27,7 +26,7 @@ final OrderHistoryRepoistory historyRepoistory;
         OrderHistoryFailure(
           e.response?.data is Map
               ? (e.response?.data['message']?.toString() ??
-              'حصل خطأ أثناء تحميل الطلبات')
+                  'حصل خطأ أثناء تحميل الطلبات')
               : 'تعذر الاتصال بالسيرفر، حاول مرة تانية',
         ),
       );

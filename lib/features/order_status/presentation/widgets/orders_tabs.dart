@@ -43,7 +43,8 @@ class _Tab extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  const _Tab({required this.label, required this.selected, required this.onTap});
+  const _Tab(
+      {required this.label, required this.selected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -62,9 +63,8 @@ class _Tab extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected
-                    ? OrdersPalette.textDark
-                    : OrdersPalette.textMuted,
+                color:
+                    selected ? OrdersPalette.textDark : OrdersPalette.textMuted,
               )),
         ),
       ),

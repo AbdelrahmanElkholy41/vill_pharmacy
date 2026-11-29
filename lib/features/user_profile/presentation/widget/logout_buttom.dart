@@ -7,14 +7,12 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/Cubit/auth_cubit.dart';
 
 class LogoutButton extends StatelessWidget {
-
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: 48,
       child: OutlinedButton.icon(
-
         onPressed: () async {
           await context.read<AuthCubit>().logout();
           if (context.mounted) {
@@ -23,7 +21,6 @@ class LogoutButton extends StatelessWidget {
               predicate: (route) => false,
             );
           }
-
         },
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.danger,

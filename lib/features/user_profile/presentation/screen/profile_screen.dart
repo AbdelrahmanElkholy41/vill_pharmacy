@@ -205,4 +205,3 @@ class _PreviousOrdersCard extends StatelessWidget {
     );
   }
 }
-

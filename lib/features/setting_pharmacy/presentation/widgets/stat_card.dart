@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
-
 class StatCard extends StatelessWidget {
   final IconData icon;
   final Color iconColor;

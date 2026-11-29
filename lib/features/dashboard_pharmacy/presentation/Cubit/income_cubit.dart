@@ -1,9 +1,6 @@
-
 import 'dart:async';
 
-import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pharmacy_app/features/dashboard_pharmacy/data/repository/repositori_imp.dart';
 import 'package:pharmacy_app/features/new_order/data/repositories/order_repository_impl.dart.dart';
 
 import '../../../../core/widget/toast_message.dart';
@@ -36,23 +33,25 @@ class IncomeCubit extends Cubit<IncomeState> {
       }
     } catch (e) {
       if (!isClosed) {
-        emit(IncomeError(AppToast.getErrorMessage(e)));      }
+        emit(IncomeError(AppToast.getErrorMessage(e)));
+      }
     } finally {
       _isFetching = false;
     }
   }
 
   Future<void> acceptOrder(
-      String orderId,
-      double price,
-      int deliveryTime,
-      ) async {
+    String orderId,
+    double price,
+    int deliveryTime,
+  ) async {
     try {
       await repository.acceptOrder(orderId, price, deliveryTime);
       await getOrders(showLoading: false);
     } catch (e) {
       if (!isClosed) {
-        emit(IncomeError(AppToast.getErrorMessage(e)));      }
+        emit(IncomeError(AppToast.getErrorMessage(e)));
+      }
     }
   }
 
@@ -62,19 +61,19 @@ class IncomeCubit extends Cubit<IncomeState> {
       await getOrders(showLoading: false);
     } catch (e) {
       if (!isClosed) {
-        emit(IncomeError(AppToast.getErrorMessage(e)));      }
+        emit(IncomeError(AppToast.getErrorMessage(e)));
+      }
     }
   }
-  Future<void> prepareOrder(String orderId) async {
 
+  Future<void> prepareOrder(String orderId) async {
     try {
       await repository.prepareOrder(orderId);
-
     } catch (e) {
       if (!isClosed) {
-        emit(IncomeError(AppToast.getErrorMessage(e)));      }
+        emit(IncomeError(AppToast.getErrorMessage(e)));
+      }
     }
-
   }
 
   void startPolling() {
@@ -82,7 +81,7 @@ class IncomeCubit extends Cubit<IncomeState> {
 
     _timer = Timer.periodic(
       const Duration(seconds: 5),
-          (_) {
+      (_) {
         getOrders(showLoading: false);
       },
     );
@@ -98,7 +97,4 @@ class IncomeCubit extends Cubit<IncomeState> {
     stopPolling();
     return super.close();
   }
-
-
-
 }

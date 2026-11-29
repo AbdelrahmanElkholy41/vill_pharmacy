@@ -13,8 +13,10 @@ class OrderInfoCard extends StatelessWidget {
   final String address;
 
   const OrderInfoCard({
-    super.key, required this.customerName, required this.orderNumber, required this.address,
-
+    super.key,
+    required this.customerName,
+    required this.orderNumber,
+    required this.address,
   });
 
   @override

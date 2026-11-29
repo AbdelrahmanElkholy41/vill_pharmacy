@@ -32,8 +32,8 @@ class OrderActionsRow extends StatelessWidget {
             foregroundColor: OrdersPalette.textDark,
             side: const BorderSide(color: OrdersPalette.border),
             minimumSize: const Size(0, 44),
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
         if (!delivered) ...[
@@ -66,20 +66,23 @@ class OrderActionsRow extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12)),
                   ),
                 )
-              :
-          status == OrderStatus.onTheWay?
-          ElevatedButton.icon(
-                  onPressed: onTrack,
-                  label: const Text("تأكيد الوصول",overflow: TextOverflow.ellipsis,),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: OrdersPalette.primary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    minimumSize: const Size(0, 44),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                  ),
-                ): SizedBox(),
+              : status == OrderStatus.onTheWay
+                  ? ElevatedButton.icon(
+                      onPressed: onTrack,
+                      label: const Text(
+                        "تأكيد الوصول",
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: OrdersPalette.primary,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        minimumSize: const Size(0, 44),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                      ),
+                    )
+                  : SizedBox(),
         ),
       ],
     );

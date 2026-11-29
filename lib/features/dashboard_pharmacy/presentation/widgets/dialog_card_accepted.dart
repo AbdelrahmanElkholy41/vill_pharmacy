@@ -72,9 +72,7 @@ class _DialogCardState extends State<DialogCard> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-
                 const SizedBox(height: 20),
-
                 TextFormField(
                   controller: _priceController,
                   keyboardType: const TextInputType.numberWithOptions(
@@ -98,9 +96,7 @@ class _DialogCardState extends State<DialogCard> {
                     return null;
                   },
                 ),
-
                 const SizedBox(height: 14),
-
                 TextFormField(
                   controller: _deliveryTimeController,
                   keyboardType: TextInputType.number,
@@ -122,9 +118,7 @@ class _DialogCardState extends State<DialogCard> {
                     return null;
                   },
                 ),
-
                 const SizedBox(height: 22),
-
                 Row(
                   children: [
                     Expanded(
@@ -135,9 +129,7 @@ class _DialogCardState extends State<DialogCard> {
                         child: const Text('إلغاء'),
                       ),
                     ),
-
                     const SizedBox(width: 12),
-
                     Expanded(
                       child: ElevatedButton(
                         onPressed: _handleConfirm,

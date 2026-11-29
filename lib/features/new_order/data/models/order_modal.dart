@@ -12,7 +12,6 @@ class CreateOrderRequestModel {
   });
 }
 
-
 class OrderModel {
   final String id;
   final String details;
@@ -48,7 +47,6 @@ class OrderModel {
   }
 }
 
-
 class IncomingOrderModel {
   final String id;
   final String orderNumber;
@@ -65,7 +63,6 @@ class IncomingOrderModel {
   // بيانات العميل
   final CustomerOrderModel? customer;
 
-
   IncomingOrderModel({
     required this.id,
     required this.orderNumber,
@@ -81,30 +78,28 @@ class IncomingOrderModel {
   });
 
   factory IncomingOrderModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+    Map<String, dynamic> json,
+  ) {
     return IncomingOrderModel(
       id: json['id'] as String,
       orderNumber: json['orderNumber'] as String,
       details: json['details'] as String? ?? '',
-      hasPrescriptionImage:
-      json['hasPrescriptionImage'] as bool? ?? false,
+      hasPrescriptionImage: json['hasPrescriptionImage'] as bool? ?? false,
       isTargeted: json['isTargeted'] as bool? ?? false,
       createdAt: DateTime.parse(json['createdAt'] as String),
 
       // رابط صورة الروشتة
-      prescriptionImage:
-      json['prescriptionImageUrl'] as String?,
+      prescriptionImage: json['prescriptionImageUrl'] as String?,
 
       price: (json['price'] as num?)?.toDouble(),
       estimatedDeliveryMinutes:
-      (json['estimatedDeliveryMinutes'] as num?)?.toInt(),
+          (json['estimatedDeliveryMinutes'] as num?)?.toInt(),
       rejectionReason: json['rejectionReason'] as String?,
       // بيانات العميل
       customer: json['customer'] is Map<String, dynamic>
           ? CustomerOrderModel.fromJson(
-        json['customer'] as Map<String, dynamic>,
-      )
+              json['customer'] as Map<String, dynamic>,
+            )
           : null,
     );
   }
@@ -128,8 +123,8 @@ class CustomerOrderModel {
   });
 
   factory CustomerOrderModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+    Map<String, dynamic> json,
+  ) {
     return CustomerOrderModel(
       id: json['id'] as String? ?? '',
       fullName: json['fullName'] as String? ?? '',
@@ -137,8 +132,8 @@ class CustomerOrderModel {
       address: json['address'] as String? ?? '',
       location: json['location'] is Map<String, dynamic>
           ? CustomerLocationModel.fromJson(
-        json['location'] as Map<String, dynamic>,
-      )
+              json['location'] as Map<String, dynamic>,
+            )
           : null,
       locationUrl: json['locationUrl'] as String?,
     );
@@ -155,8 +150,8 @@ class CustomerLocationModel {
   });
 
   factory CustomerLocationModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+    Map<String, dynamic> json,
+  ) {
     return CustomerLocationModel(
       lat: (json['lat'] as num?)?.toDouble(),
       lng: (json['lng'] as num?)?.toDouble(),

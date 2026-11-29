@@ -38,8 +38,8 @@ class AuthHeader extends StatelessWidget {
             )),
         const SizedBox(height: 6),
         Text(subtitle,
-            style: const TextStyle(
-                fontSize: 14, color: AppColors.textSecondary),
+            style:
+                const TextStyle(fontSize: 14, color: AppColors.textSecondary),
             textAlign: TextAlign.center),
       ],
     );

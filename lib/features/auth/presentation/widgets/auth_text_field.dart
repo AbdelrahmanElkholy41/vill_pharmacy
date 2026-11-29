@@ -51,8 +51,8 @@ class _AuthTextFieldState extends State<AuthTextField> {
           autovalidateMode: AutovalidateMode.onUserInteraction,
           decoration: InputDecoration(
             hintText: widget.hint,
-            hintStyle: const TextStyle(
-                color: AppColors.textMuted, fontSize: 14),
+            hintStyle:
+                const TextStyle(color: AppColors.textMuted, fontSize: 14),
             prefixIcon: widget.isPassword
                 ? IconButton(
                     icon: Icon(

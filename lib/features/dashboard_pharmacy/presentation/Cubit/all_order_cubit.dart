@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pharmacy_app/features/dashboard_pharmacy/data/repository/repositori_imp.dart';
@@ -9,22 +8,19 @@ import '../../../../core/widget/toast_message.dart';
 class AllOrderCubit extends Cubit<AllOrderState> {
   final RepositoriImp repositoriImp;
 
-
   Timer? _timer;
   bool _isFetching = false;
 
   AllOrderCubit({
-  required this.repositoriImp,
+    required this.repositoriImp,
   }) : super(AllOrderInitial());
-
-
 
   void startPolling() {
     if (_timer != null) return;
 
     _timer = Timer.periodic(
       const Duration(seconds: 5),
-          (_) {
+      (_) {
         getAllOrders(showLoading: false);
       },
     );
@@ -47,23 +43,21 @@ class AllOrderCubit extends Cubit<AllOrderState> {
     _isFetching = true;
 
     if (showLoading) {
-      emit(AllOrderLoading()  );
+      emit(AllOrderLoading());
     }
 
     try {
       final orders = await repositoriImp.getAllOrders();
-
 
       if (!isClosed) {
         emit(AllOrderSuccess(orders));
       }
     } catch (e) {
       if (!isClosed) {
-        emit(AllOrderError(AppToast.getErrorMessage(e)));      }
+        emit(AllOrderError(AppToast.getErrorMessage(e)));
+      }
     } finally {
       _isFetching = false;
     }
   }
-
-  }
-
+}

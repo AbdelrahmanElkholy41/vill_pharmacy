@@ -152,7 +152,7 @@ class StatusCard extends StatelessWidget {
               ),
               SizedBox(width: 8.w),
               Expanded(
-                flex:3,
+                flex: 3,
                 child: _InfoItem(
                   icon: Icons.payments_outlined,
                   text: '${order.price} ج',
@@ -267,7 +267,8 @@ class _InfoItem extends StatelessWidget {
               fontSize: 11.sp,
               fontWeight: bold ? FontWeight.bold : FontWeight.normal,
               color: itemColor,
-            ),overflow:  TextOverflow.ellipsis,
+            ),
+            overflow: TextOverflow.ellipsis,
           ),
         ),
       ],

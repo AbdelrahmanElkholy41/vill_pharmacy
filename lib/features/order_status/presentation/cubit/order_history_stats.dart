@@ -1,8 +1,6 @@
-
 import 'package:equatable/equatable.dart';
 
 import '../../data/modal/order_history_customer.dart';
-
 
 abstract class OrderHistoryState extends Equatable {
   const OrderHistoryState();

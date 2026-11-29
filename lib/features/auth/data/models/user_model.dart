@@ -23,7 +23,7 @@ class UserModel {
     required this.deletedAt,
     required this.createdAt,
     required this.updatedAt,
-     this.address,
+    this.address,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -75,7 +75,8 @@ class UserModel {
       name: fullName,
       phone: phone,
       role: _mapRole(role),
-      pharmacyId: pharmacyId, address: address,
+      pharmacyId: pharmacyId,
+      address: address,
     );
   }
 

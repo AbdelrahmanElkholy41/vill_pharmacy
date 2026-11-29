@@ -29,7 +29,7 @@ class PharmacyDashboardScreen extends StatelessWidget {
           onTap: (index) {
             switch (index) {
               case 0:
-              // إحنا بالفعل في الداشبورد
+                // إحنا بالفعل في الداشبورد
                 break;
 
               case 1:
@@ -46,7 +46,6 @@ class PharmacyDashboardScreen extends StatelessWidget {
               icon: Icon(Icons.home),
               label: 'الرئيسية',
             ),
-
             BottomNavigationBarItem(
               icon: Icon(Icons.dashboard),
               label: 'طلباتك',
@@ -170,7 +169,6 @@ class PharmacyDashboardScreen extends StatelessWidget {
                   color: Color(0xFF111827),
                 ),
               ),
-
             ],
           ),
         ),

@@ -20,7 +20,6 @@ class AuthResponseModel {
   }
 }
 
-
 class AuthDataModel {
   final UserModel user;
   final String accessToken;
@@ -31,7 +30,6 @@ class AuthDataModel {
     required this.accessToken,
     required this.refreshToken,
   });
-
 
   factory AuthDataModel.fromJson(Map<String, dynamic> json) {
     return AuthDataModel(

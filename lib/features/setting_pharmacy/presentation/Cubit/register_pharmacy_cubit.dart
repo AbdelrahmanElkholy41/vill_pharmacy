@@ -18,8 +18,8 @@ class PharmacyCubit extends Cubit<PharmacyState> {
   }) : super(PharmacyInitial());
 
   Future<void> registerPharmacy(
-      RegisterPharmacyRequest pharmacy,
-      ) async {
+    RegisterPharmacyRequest pharmacy,
+  ) async {
     emit(PharmacyLoading());
 
     try {
@@ -70,8 +70,8 @@ class PharmacyCubit extends Cubit<PharmacyState> {
     } catch (e) {
       emit(PharmacyError(e.toString()));
     }
-
   }
+
   Future<void> pharmacyStatus(bool status) async {
     try {
       await repository.pharmacyStatus(status);
@@ -86,7 +86,6 @@ class PharmacyCubit extends Cubit<PharmacyState> {
         );
 
         print(pharmacy.isOpen);
-
 
         pharmacy = pharmacy.copyWith(isOpen: status);
         print(pharmacy.isOpen);

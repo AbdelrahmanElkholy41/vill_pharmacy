@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -35,8 +34,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
   File? _prescriptionImage;
 
   bool get _canSubmit =>
-      _controller.text.trim().isNotEmpty ||
-          _prescriptionImage != null;
+      _controller.text.trim().isNotEmpty || _prescriptionImage != null;
 
   @override
   void dispose() {
@@ -124,12 +122,12 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
     if (!_canSubmit) return;
 
     context.read<OrderCubit>().createOrder(
-      CreateOrderRequestModel(
-        details: _controller.text.trim(),
-        pharmacyId: _selectedPharmacyId,
-        prescriptionImage: _prescriptionImage,
-      ),
-    );
+          CreateOrderRequestModel(
+            details: _controller.text.trim(),
+            pharmacyId: _selectedPharmacyId,
+            prescriptionImage: _prescriptionImage,
+          ),
+        );
   }
 
   Widget _buildPharmaciesList() {
@@ -181,8 +179,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: pharmacies.length,
-            separatorBuilder: (_, __) =>
-            const SizedBox(width: 10),
+            separatorBuilder: (_, __) => const SizedBox(width: 10),
             itemBuilder: (_, i) {
               final p = pharmacies[i];
               final sel = _selectedPharmacyId == p.id;
@@ -190,20 +187,17 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
               return GestureDetector(
                 onTap: p.isOpen
                     ? () {
-                  setState(() {
-                    _selectedPharmacyId =
-                    sel ? null : p.id;
-                  });
-                }
+                        setState(() {
+                          _selectedPharmacyId = sel ? null : p.id;
+                        });
+                      }
                     : null,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   width: 145,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: sel
-                        ? const Color(0xFFDCFCE7)
-                        : Colors.white,
+                    color: sel ? const Color(0xFFDCFCE7) : Colors.white,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: sel
@@ -336,7 +330,6 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           const SizedBox(height: 16),
-
                           GestureDetector(
                             onTap: widget.onBack,
                             child: const Row(
@@ -359,9 +352,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                               ],
                             ),
                           ),
-
                           const SizedBox(height: 16),
-
                           const Center(
                             child: Text(
                               'طلب جديد',
@@ -372,9 +363,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                               ),
                             ),
                           ),
-
                           const SizedBox(height: 24),
-
                           const Text(
                             'تفاصيل الطلب',
                             style: TextStyle(
@@ -383,9 +372,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                               color: Color(0xFF111827),
                             ),
                           ),
-
                           const SizedBox(height: 10),
-
                           Container(
                             decoration: BoxDecoration(
                               color: Colors.white,
@@ -400,8 +387,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                               maxLines: 4,
                               onChanged: (_) => setState(() {}),
                               decoration: const InputDecoration(
-                                hintText:
-                                'اكتب اسم الدواء أو تفاصيل الطلب',
+                                hintText: 'اكتب اسم الدواء أو تفاصيل الطلب',
                                 hintStyle: TextStyle(
                                   color: Color(0xFFBBBBBB),
                                   fontSize: 14,
@@ -411,17 +397,13 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                               ),
                             ),
                           ),
-
                           const SizedBox(height: 12),
-
                           PrescriptionUploadTile(
                             image: _prescriptionImage,
                             onTap: _pickPrescriptionImage,
                             onRemove: _removeImage,
                           ),
-
                           const SizedBox(height: 20),
-
                           const Text(
                             'اختر صيدلية (اختياري)',
                             style: TextStyle(
@@ -430,17 +412,13 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                               color: Color(0xFF111827),
                             ),
                           ),
-
                           const SizedBox(height: 10),
-
                           _buildPharmaciesList(),
-
                           const SizedBox(height: 24),
                         ],
                       ),
                     ),
                   ),
-
                   Container(
                     color: const Color(0xFFF8FAFC),
                     padding: const EdgeInsets.fromLTRB(
@@ -470,31 +448,30 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                         ),
                         child: isSubmitting
                             ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
                             : const Row(
-                          mainAxisAlignment:
-                          MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'إرسال الطلب',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    'إرسال الطلب',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    '🚀',
+                                    style: TextStyle(fontSize: 16),
+                                  ),
+                                ],
                               ),
-                            ),
-                            SizedBox(width: 8),
-                            Text(
-                              '🚀',
-                              style: TextStyle(fontSize: 16),
-                            ),
-                          ],
-                        ),
                       ),
                     ),
                   ),

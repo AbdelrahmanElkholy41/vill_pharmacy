@@ -37,7 +37,8 @@ class OrderCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          if (order.status == OrderStatus && order.estimatedDeliveryMinutes != null)
+          if (order.status == OrderStatus.onTheWay &&
+              order.estimatedDeliveryMinutes != null)
             OrderEtaStrip(minutes: order.estimatedDeliveryMinutes!),
           Padding(
             padding: const EdgeInsets.all(14),
@@ -61,7 +62,6 @@ class OrderCard extends StatelessWidget {
                                   fontSize: 15,
                                   fontWeight: FontWeight.w800,
                                   color: OrdersPalette.textDark)),
-
                         ],
                       ),
                     ),
@@ -69,16 +69,12 @@ class OrderCard extends StatelessWidget {
                   ],
                 ),
                 const Divider(height: 24, color: OrdersPalette.border),
-                OrderInfoRow(
-                    pharmacyName: 'لسه',
-                    timeLabel: order.createdAt),
+                OrderInfoRow(pharmacyName: 'لسه', timeLabel: order.createdAt),
                 const SizedBox(height: 14),
                 OrderActionsRow(
                   status: order.status,
                   onDetails: onDetails ?? () {},
-                  onCall: onCall ?? () {
-                    print(order.id);
-                  },
+                  onCall: onCall ?? () {},
                   onTrack: onTrack ?? () {},
                   onReorder: onReorder ?? () {},
                 ),

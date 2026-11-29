@@ -5,8 +5,11 @@ class OrderInfoRow extends StatelessWidget {
   final String pharmacyName;
   final DateTime timeLabel;
 
-  const OrderInfoRow(
-      {super.key, required this.pharmacyName, required this.timeLabel,});
+  const OrderInfoRow({
+    super.key,
+    required this.pharmacyName,
+    required this.timeLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,8 +36,8 @@ class _Item extends StatelessWidget {
         Icon(icon, size: 14, color: OrdersPalette.primary),
         const SizedBox(width: 4),
         Text(text,
-            style: const TextStyle(
-                fontSize: 11, color: OrdersPalette.textMuted)),
+            style:
+                const TextStyle(fontSize: 11, color: OrdersPalette.textMuted)),
       ],
     );
   }

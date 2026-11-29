@@ -45,4 +45,3 @@ class SettingsCardState extends State<SettingsCard> {
     );
   }
 }
-

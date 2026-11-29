@@ -1,13 +1,11 @@
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:pharmacy_app/features/setting_pharmacy/data/models/pharmacy_modal.dart';
 
-import '../../../new_order/presentation/screens/new_order.dart';
 
 class PharmacyCard extends StatelessWidget {
   final PharmacyModel pharmacy;
-  PharmacyCard({super.key, required this.pharmacy});
+  const PharmacyCard({super.key, required this.pharmacy});
 
   @override
   Widget build(BuildContext context) {
@@ -68,8 +66,6 @@ class PharmacyCard extends StatelessWidget {
                       style: const TextStyle(
                           fontSize: 12, color: Color(0xFF6B7280))),
                   const SizedBox(width: 10),
-
-
                 ],
               ),
             ],

@@ -1,4 +1,3 @@
-
 enum OrderStatus {
   onTheWay,
   searching,
@@ -71,8 +70,8 @@ class OrderHistoryModel {
   });
 
   factory OrderHistoryModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+    Map<String, dynamic> json,
+  ) {
     return OrderHistoryModel(
       id: json['id'] as String,
       orderNumber: json['orderNumber'] as String,
@@ -81,15 +80,13 @@ class OrderHistoryModel {
       acceptedPharmacyId: json['acceptedPharmacyId'] as String?,
       acceptedBy: json['acceptedBy'] as String?,
       details: json['details'] as String? ?? '',
-      prescriptionImageUrl:
-      json['prescriptionImageUrl'] as String?,
-      hasPrescriptionImage:
-      json['hasPrescriptionImage'] as bool? ?? false,
+      prescriptionImageUrl: json['prescriptionImageUrl'] as String?,
+      hasPrescriptionImage: json['hasPrescriptionImage'] as bool? ?? false,
       status: parseOrderStatus(json['status'] as String),
       price: (json['price'] as num?)?.toDouble(),
       currency: json['currency'] as String? ?? 'EGP',
       estimatedDeliveryMinutes:
-      (json['estimatedDeliveryMinutes'] as num?)?.toInt(),
+          (json['estimatedDeliveryMinutes'] as num?)?.toInt(),
       rejectionReason: json['rejectionReason'] as String?,
       acceptedAt: _parseDate(json['acceptedAt']),
       preparingAt: _parseDate(json['preparingAt']),
@@ -138,9 +135,8 @@ class OrderHistoryModel {
         return 'searching';
       case OrderStatus.delivered:
         return 'delivered';
-        case OrderStatus.rejected:
+      case OrderStatus.rejected:
         return 'rejected';
-
     }
   }
 

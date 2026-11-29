@@ -20,7 +20,6 @@ class OrderDetailsScreen extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-
         backgroundColor: AppColors.background,
         appBar: _buildAppBar(context),
         body: SafeArea(
@@ -39,24 +38,24 @@ class OrderDetailsScreen extends StatelessWidget {
                   address: order.customer!.address,
                 ),
                 const SizedBox(height: 16),
-                 OrderNotesCard(notes: order.details),
+                OrderNotesCard(notes: order.details),
               ],
             ),
           ),
         ),
         bottomNavigationBar: OrderDecisionBar(
           onAccept: () {
-           final incomeCubit = context.read<IncomeCubit>();
+            final incomeCubit = context.read<IncomeCubit>();
             showDialog(
               context: context,
               builder: (_) {
                 return DialogCard(
                   onConfirm: (price, deliveryTime) {
-                   incomeCubit.acceptOrder(
-                     order.id,
-                     price,
-                     deliveryTime,
-                   );
+                    incomeCubit.acceptOrder(
+                      order.id,
+                      price,
+                      deliveryTime,
+                    );
                     Navigator.of(context).pop();
                   },
                 );

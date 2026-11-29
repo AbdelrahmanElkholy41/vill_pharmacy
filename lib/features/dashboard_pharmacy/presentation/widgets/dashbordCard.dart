@@ -10,8 +10,6 @@ class DashboardOrderCard extends StatelessWidget {
   final VoidCallback onAccept;
   final VoidCallback onReject;
 
-
-
   const DashboardOrderCard({
     super.key,
     required this.order,
@@ -74,7 +72,11 @@ class DashboardOrderCard extends StatelessWidget {
                 ),
                 Row(
                   children: [
-                    const Icon(Icons.location_on_outlined,size: 13,color: Color(0xFF6B7280),),
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 13,
+                      color: Color(0xFF6B7280),
+                    ),
                     Text(order.customer!.address,
                         style: const TextStyle(
                           fontSize: 13,
@@ -82,7 +84,6 @@ class DashboardOrderCard extends StatelessWidget {
                         ))
                   ],
                 ),
-
               ],
             ),
             const SizedBox(height: 10),

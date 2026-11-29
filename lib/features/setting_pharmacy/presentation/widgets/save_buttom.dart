@@ -25,17 +25,17 @@ class SaveButton extends StatelessWidget {
         ),
         child: saving
             ? const SizedBox(
-          width: 20,
-          height: 20,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: Colors.white,
-          ),
-        )
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
             : const Text(
-          'حفظ التعديلات',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-        ),
+                'حفظ التعديلات',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+              ),
       ),
     );
   }

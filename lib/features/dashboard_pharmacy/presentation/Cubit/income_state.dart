@@ -1,4 +1,5 @@
 import '../../../new_order/data/models/order_modal.dart';
+
 abstract class IncomeState {}
 
 class IncomeInitial extends IncomeState {}

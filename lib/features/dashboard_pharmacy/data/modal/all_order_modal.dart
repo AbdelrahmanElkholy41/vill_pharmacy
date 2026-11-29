@@ -56,7 +56,7 @@ class AllOrderModal {
       price: (json['price'] as num?)?.toDouble(),
       currency: json['currency'] as String? ?? 'EGP',
       estimatedDeliveryMinutes:
-      (json['estimatedDeliveryMinutes'] as num?)?.toInt(),
+          (json['estimatedDeliveryMinutes'] as num?)?.toInt(),
       rejectionReason: json['rejectionReason'] as String?,
       customer: CustomerModel.fromJson(
         json['customer'] as Map<String, dynamic>,
@@ -150,8 +150,8 @@ class CustomerModel {
       location: json['location'] == null
           ? null
           : CustomerLocation.fromJson(
-        json['location'] as Map<String, dynamic>,
-      ),
+              json['location'] as Map<String, dynamic>,
+            ),
       locationUrl: json['locationUrl'] as String?,
     );
   }

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../../data/modal/order_history_customer.dart';
 import '../../../../core/theme/orders_palette.dart';
@@ -15,27 +14,25 @@ class OrderStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final (label, fg, bg) = switch (status) {
       OrderStatus.onTheWay => (
-      'في الطريق',
-      OrdersPalette.primary,
-      OrdersPalette.onTheWayBg,
-      ),
+          'في الطريق',
+          OrdersPalette.primary,
+          OrdersPalette.onTheWayBg,
+        ),
       OrderStatus.searching => (
-      'جاري البحث',
-      OrdersPalette.searching,
-      OrdersPalette.searchingBg,
-      ),
+          'جاري البحث',
+          OrdersPalette.searching,
+          OrdersPalette.searchingBg,
+        ),
       OrderStatus.delivered => (
-      'تم التوصيل',
-      OrdersPalette.primary,
-      OrdersPalette.onTheWayBg,
-      ),
+          'تم التوصيل',
+          OrdersPalette.primary,
+          OrdersPalette.onTheWayBg,
+        ),
       OrderStatus.rejected => (
-      'تم رفض الطلب',
-      OrdersPalette.rejected,
-      OrdersPalette.rejectedBg,
-      ),
-
-
+          'تم رفض الطلب',
+          OrdersPalette.rejected,
+          OrdersPalette.rejectedBg,
+        ),
     };
 
     return Container(

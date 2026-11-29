@@ -10,8 +10,8 @@ class OrderCubit extends Cubit<OrderState> {
   OrderCubit(this.repository) : super(OrderInitial());
 
   Future<void> createOrder(
-      CreateOrderRequestModel request,
-      ) async {
+    CreateOrderRequestModel request,
+  ) async {
     emit(OrderLoading());
 
     try {
@@ -22,6 +22,4 @@ class OrderCubit extends Cubit<OrderState> {
       emit(OrderError(e.toString()));
     }
   }
-
-
 }

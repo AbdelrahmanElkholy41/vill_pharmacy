@@ -49,7 +49,8 @@ class PrescriptionImageCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.local_pharmacy_outlined, size: 44, color: AppColors.primary.withOpacity(0.6)),
+          Icon(Icons.local_pharmacy_outlined,
+              size: 44, color: AppColors.primary.withOpacity(0.6)),
           const SizedBox(height: 10),
           Text(
             'لا توجد صورة للروشتة',
@@ -79,7 +80,8 @@ class PrescriptionImageCard extends StatelessWidget {
           children: [
             Icon(Icons.zoom_in, size: 14, color: Colors.white),
             SizedBox(width: 4),
-            Text('اضغط للتكبير', style: TextStyle(fontSize: 11, color: Colors.white)),
+            Text('اضغط للتكبير',
+                style: TextStyle(fontSize: 11, color: Colors.white)),
           ],
         ),
       ),

@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
-
 import 'package:pharmacy_app/core/helpers/extensions.dart';
 import 'package:pharmacy_app/features/auth/domain/entities/user_entity.dart';
-
 import '../../../../core/routing/routes.dart';
-import '../../../../core/theme/orders_palette.dart';
-import '../../../order_status/data/modal/order_history_customer.dart';
-import '../../../user_profile/presentation/screen/profile_screen.dart';
 import '../cubit/pharmacy_near_cubit.dart';
 import '../cubit/pharmacy_near_state.dart';
 import '../widgets/bottom_nav_bar.dart';
@@ -23,13 +18,13 @@ class CustomerHomeScreen extends StatefulWidget {
   final UserRole userRole;
   final UserEntity user;
 
-
   const CustomerHomeScreen({
     super.key,
     required this.onDashboard,
     required this.onNewOrder,
     required this.onTrack,
-    required this.userRole, required this.user,
+    required this.userRole,
+    required this.user,
   });
 
   @override
@@ -153,10 +148,8 @@ class _PharmacyHomeScreenState extends State<CustomerHomeScreen> {
               onPressed: () {
                 context.pushNamed(
                   Routes.UserProfile,
-                  arguments:widget.user,
-
+                  arguments: widget.user,
                 );
-
               },
               icon: const Icon(
                 Icons.person_2_outlined,
@@ -185,7 +178,9 @@ class _PharmacyHomeScreenState extends State<CustomerHomeScreen> {
                   ),
                 ),
               ),
-              BottomNavBar(context: context,),
+              BottomNavBar(
+                context: context,
+              ),
             ],
           ),
         ),
@@ -353,4 +348,3 @@ class _PharmacyHomeScreenState extends State<CustomerHomeScreen> {
     );
   }
 }
-

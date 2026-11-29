@@ -8,8 +8,8 @@ class LabeledField extends StatelessWidget {
   final IconData icon;
   final int maxLines;
 
-
-  const LabeledField({super.key,
+  const LabeledField({
+    super.key,
     required this.label,
     required this.controller,
     required this.icon,
@@ -31,13 +31,13 @@ class LabeledField extends StatelessWidget {
           maxLines: maxLines,
           style: const TextStyle(fontSize: 14, color: AppColors.textDark),
           validator: (value) =>
-          (value == null || value.trim().isEmpty) ? 'مطلوب' : null,
+              (value == null || value.trim().isEmpty) ? 'مطلوب' : null,
           decoration: InputDecoration(
             prefixIcon: Icon(icon, size: 18, color: AppColors.textGrey),
             filled: true,
             fillColor: AppColors.scaffoldBg,
             contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide: const BorderSide(color: AppColors.borderGrey),

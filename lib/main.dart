@@ -18,7 +18,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
     BlocProvider(
-      create: (_) =>AuthCubit(
+      create: (_) => AuthCubit(
         AuthLocalDataSourceImpl(),
         LogoutUseCase(
           AuthRepositoryImpl(
@@ -27,17 +27,13 @@ Future<void> main() async {
           ),
         ),
       )..checkAuth(),
-
       child: const PharmacyApp(),
     ),
   );
 }
 
-
-
 class PharmacyApp extends StatelessWidget {
   const PharmacyApp({super.key});
-
 
   @override
   Widget build(BuildContext context) {
@@ -45,19 +41,14 @@ class PharmacyApp extends StatelessWidget {
       designSize: const Size(375, 812),
       minTextAdapt: true,
       splitScreenMode: true,
-
       builder: (context, child) {
-
         return MaterialApp(
           title: 'صيدلية القرية',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.theme,
-
           home: AppStart(),
-
           onGenerateRoute: AppRouter().generateRoute,
         );
-
       },
     );
   }

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -53,8 +52,7 @@ import '../../features/setting_pharmacy/presentation/screens/pharmacy_profile_sc
 import '../../features/user_profile/presentation/screen/profile_screen.dart';
 
 class AppRouter {
-  final AuthLocalDataSourceImpl authLocalDataSource =
-  AuthLocalDataSourceImpl();
+  final AuthLocalDataSourceImpl authLocalDataSource = AuthLocalDataSourceImpl();
 
   late final DioClient dioClient = DioClient(authLocalDataSource);
 

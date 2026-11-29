@@ -64,9 +64,7 @@ class _DialogCardState extends State<DialogCardRegict> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-
                 const SizedBox(height: 14),
-
                 TextFormField(
                   controller: _reasonController,
                   keyboardType: TextInputType.text,
@@ -83,9 +81,7 @@ class _DialogCardState extends State<DialogCardRegict> {
                     return null;
                   },
                 ),
-
                 const SizedBox(height: 22),
-
                 Row(
                   children: [
                     Expanded(
@@ -96,9 +92,7 @@ class _DialogCardState extends State<DialogCardRegict> {
                         child: const Text('إلغاء'),
                       ),
                     ),
-
                     const SizedBox(width: 12),
-
                     Expanded(
                       child: ElevatedButton(
                         onPressed: _handleConfirm,

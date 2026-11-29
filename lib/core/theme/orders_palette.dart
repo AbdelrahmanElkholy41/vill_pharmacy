@@ -12,5 +12,5 @@ class OrdersPalette {
   static const searchingBg = Color(0xFFFFF6D9);
   static const onTheWayBg = Color(0xFFE3F5EC);
   static const rejected = Colors.white;
-  static  Color rejectedBg = Colors.red.withOpacity(0.7);
+  static Color rejectedBg = Colors.red.withOpacity(0.7);
 }

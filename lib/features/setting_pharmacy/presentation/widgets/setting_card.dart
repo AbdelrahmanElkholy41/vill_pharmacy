@@ -21,7 +21,9 @@ class SettingsCard extends StatelessWidget {
     required this.darkMode,
     required this.onNewOrderNotificationsChanged,
     required this.onVibrateChanged,
-    required this.onDarkModeChanged, required this.pharmacyOpen, required this.onPharmacyOpenChanged,
+    required this.onDarkModeChanged,
+    required this.pharmacyOpen,
+    required this.onPharmacyOpenChanged,
   });
 
   @override
@@ -33,25 +35,29 @@ class SettingsCard extends StatelessWidget {
           SettingRow(
             label: 'إشعارات الطلبات الجديدة',
             value: newOrderNotifications,
-            onChanged: onNewOrderNotificationsChanged, icon: Icons.notifications_none,
+            onChanged: onNewOrderNotificationsChanged,
+            icon: Icons.notifications_none,
           ),
           const InfoDivider(),
           SettingRow(
             label: 'الاهتزاز عند طلب جديد',
             value: vibrateOnNewOrder,
-            onChanged: onVibrateChanged, icon: Icons.vibration,
+            onChanged: onVibrateChanged,
+            icon: Icons.vibration,
           ),
           const InfoDivider(),
           SettingRow(
             label: 'الوضع الليلي',
             value: darkMode,
-            onChanged: onDarkModeChanged, icon: Icons.nightlight_round,
+            onChanged: onDarkModeChanged,
+            icon: Icons.nightlight_round,
           ),
           const InfoDivider(),
           SettingRow(
             label: 'فتح الصيدلية',
             value: pharmacyOpen,
-            onChanged: onPharmacyOpenChanged, icon: Icons.folder_open_outlined,
+            onChanged: onPharmacyOpenChanged,
+            icon: Icons.folder_open_outlined,
           ),
         ],
       ),

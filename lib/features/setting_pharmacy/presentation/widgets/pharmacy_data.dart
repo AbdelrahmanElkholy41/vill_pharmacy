@@ -45,6 +45,7 @@ class PharmacyDataCard extends StatelessWidget {
     );
   }
 }
+
 class InfoRow extends StatelessWidget {
   final String label;
   final String value;

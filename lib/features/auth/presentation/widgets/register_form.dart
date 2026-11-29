@@ -10,24 +10,15 @@ import 'register_footer.dart';
 import 'role_selector.dart';
 import 'auth_header.dart';
 
-
 class RegisterForm extends StatefulWidget {
-
   const RegisterForm({super.key});
 
-
   @override
-  State<RegisterForm> createState()=>_RegisterFormState();
-
+  State<RegisterForm> createState() => _RegisterFormState();
 }
 
-
-
-class _RegisterFormState extends State<RegisterForm>{
-
-
+class _RegisterFormState extends State<RegisterForm> {
   final formKey = GlobalKey<FormState>();
-
 
   final name = TextEditingController();
   final email = TextEditingController();
@@ -36,14 +27,10 @@ class _RegisterFormState extends State<RegisterForm>{
   final confirm = TextEditingController();
   final address = TextEditingController();
 
-
   UserRole role = UserRole.customer;
 
-
-
   @override
-  void dispose(){
-
+  void dispose() {
     name.dispose();
     email.dispose();
     phone.dispose();
@@ -52,104 +39,51 @@ class _RegisterFormState extends State<RegisterForm>{
     address.dispose();
 
     super.dispose();
-
   }
 
-
-
-  void submit(){
-
-    if(!formKey.currentState!.validate()) return;
-
+  void submit() {
+    if (!formKey.currentState!.validate()) return;
 
     context.read<RegisterCubit>().register(
-
-      fullName: name.text.trim(),
-
-      email: email.text.trim(),
-
-      phone: phone.text.trim(),
-
-      password: password.text,
-
-      role: role,
-      address: address.text,
-
-
-
-
-    );
-
+          fullName: name.text.trim(),
+          email: email.text.trim(),
+          phone: phone.text.trim(),
+          password: password.text,
+          role: role,
+          address: address.text,
+        );
   }
 
-
-
   @override
-  Widget build(BuildContext context){
-
+  Widget build(BuildContext context) {
     return SingleChildScrollView(
-
-      padding: const EdgeInsets.symmetric(horizontal:24),
-
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Form(
-
         key: formKey,
-
         child: Column(
-
-          children:[
-
-
-            const SizedBox(height:32),
-
-
+          children: [
+            const SizedBox(height: 32),
             const AuthHeader(
-
-              title:'إنشاء حساب جديد',
-
-              subtitle:'انضم إلى صيدلية القرية',
-
+              title: 'إنشاء حساب جديد',
+              subtitle: 'انضم إلى صيدلية القرية',
             ),
-
-
-
-            const SizedBox(height:20),
-
-
+            const SizedBox(height: 20),
             RoleSelector(
-
               selectedRole: role,
-
-              onChanged:(value){
-
-                setState((){
-
-                  role=value;
-
+              onChanged: (value) {
+                setState(() {
+                  role = value;
                 });
-
               },
-
             ),
-
-
-
-            const SizedBox(height:20),
-
-
-
+            const SizedBox(height: 20),
             RegisterFields(
-
-              name:name,
-
-              email:email,
-
-              phone:phone,
-
-              password:password,
-
-              confirm:confirm,
-              address:address,
+              name: name,
+              email: email,
+              phone: phone,
+              password: password,
+              confirm: confirm,
+              address: address,
               passwordValidator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'من فضلك أدخل كلمة المرور';
@@ -161,7 +95,6 @@ class _RegisterFormState extends State<RegisterForm>{
 
                 return null;
               },
-
               confirmPasswordValidator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'من فضلك أكد كلمة المرور';
@@ -173,39 +106,16 @@ class _RegisterFormState extends State<RegisterForm>{
 
                 return null;
               },
-
-
             ),
-
-
-            const SizedBox(height:25),
-
-
-
+            const SizedBox(height: 25),
             RegisterButton(
-
-              onPressed:submit,
-
+              onPressed: submit,
             ),
-
-
-
-            const SizedBox(height:15),
-
-
-
+            const SizedBox(height: 15),
             const RegisterFooter(),
-
-
-
           ],
-
         ),
-
       ),
-
     );
-
   }
-
 }

@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:pharmacy_app/core/helpers/spacing.dart';
-import 'package:pharmacy_app/features/auth/presentation/screens/register_screen.dart';
 
 import '../../../../core/helpers/extensions.dart';
 import '../../../../core/routing/routes.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../Cubit/auth_cubit.dart';
 import '../Cubit/login_cubit.dart';
 import '../widgets/auth_header.dart';
@@ -15,7 +11,6 @@ import '../widgets/auth_text_field.dart';
 
 class Login extends StatelessWidget {
   Login({super.key});
-  final _formKey = GlobalKey<FormState>();
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
 
@@ -27,11 +22,12 @@ class Login extends StatelessWidget {
             content: Text(state.message), backgroundColor: AppColors.white));
       }
       if (state is LoginSuccess) {
-
         context.read<AuthCubit>().login(state.response.user);
 
-       context.pushNamed(Routes.RoleGeta,arguments: state.response.user,);
-
+        context.pushNamed(
+          Routes.RoleGeta,
+          arguments: state.response.user,
+        );
       }
     }, builder: (context, state) {
       return Scaffold(
@@ -87,7 +83,7 @@ class Login extends StatelessWidget {
                         onPressed: () {
                           context.read<LoginCubit>().login(
                                 email: _emailCtrl.text,
-                                password:_passwordCtrl.text ,
+                                password: _passwordCtrl.text,
                               );
                         },
                         child: state is LoginLoading
