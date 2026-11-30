@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pharmacy_app/core/widget/toast_message.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pharmacy_app/features/setting_pharmacy/data/repositories/pharmacy_repositories.dart';
 import 'package:pharmacy_app/features/setting_pharmacy/presentation/Cubit/register_pharmacy_state.dart';
@@ -32,7 +32,10 @@ class PharmacyCubit extends Cubit<PharmacyState> {
 
       emit(PharmacySuccess(result));
     } catch (e) {
-      emit(PharmacyError(e.toString()));
+      emit(PharmacyError(AppToast.getErrorMessage(
+        e,
+        fallback: 'تعذر إتمام العملية الخاصة بالصيدلية. حاول مرة أخرى.',
+      )));
     }
   }
 
@@ -68,7 +71,10 @@ class PharmacyCubit extends Cubit<PharmacyState> {
 
       emit(PharmacySuccess(result));
     } catch (e) {
-      emit(PharmacyError(e.toString()));
+      emit(PharmacyError(AppToast.getErrorMessage(
+        e,
+        fallback: 'تعذر إتمام العملية الخاصة بالصيدلية. حاول مرة أخرى.',
+      )));
     }
   }
 
@@ -98,12 +104,29 @@ class PharmacyCubit extends Cubit<PharmacyState> {
         emit(PharmacySuccess(pharmacy));
       }
     } catch (e) {
-      if (e is DioException) {
-        print('STATUS CODE: ${e.response?.statusCode}');
-        print('RESPONSE DATA: ${e.response?.data}');
-      }
+      final cachedPharmacy = await storage.read(key: 'pharmacy');
 
-      rethrow;
+      if (cachedPharmacy != null) {
+        final pharmacy = PharmacyModel.fromJson(jsonDecode(cachedPharmacy));
+        emit(
+          PharmacyActionError(
+            pharmacy,
+            AppToast.getErrorMessage(
+              e,
+              fallback: 'تعذر تغيير حالة الصيدلية. حاول مرة أخرى.',
+            ),
+          ),
+        );
+      } else {
+        emit(
+          PharmacyError(
+            AppToast.getErrorMessage(
+              e,
+              fallback: 'تعذر تغيير حالة الصيدلية. حاول مرة أخرى.',
+            ),
+          ),
+        );
+      }
     }
   }
 }

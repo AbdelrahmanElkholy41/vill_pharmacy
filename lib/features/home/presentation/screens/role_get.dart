@@ -3,7 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../../../auth/data/datasource/auth_local_data_source_impl.dart';
+import '../../../auth/data/datasource/auth_local_data_source.dart';
 import '../../../auth/domain/entities/user_entity.dart';
 import '../../../dashboard_pharmacy/presentation/Cubit/income_cubit.dart';
 import '../../../dashboard_pharmacy/presentation/screens/dashboard.dart';
@@ -21,10 +21,14 @@ import 'customer_home.dart';
 
 class RoleGate extends StatelessWidget {
   final UserEntity user;
+  final Dio dio;
+  final AuthLocalDataSource localDataSource;
 
   const RoleGate({
     super.key,
     required this.user,
+    required this.dio,
+    required this.localDataSource,
   });
 
   @override
@@ -37,10 +41,10 @@ class RoleGate extends StatelessWidget {
       case UserRole.customer:
         return BlocProvider(
           create: (_) => PharmacyNearCubit(
-              PharmacyNearbyRepositoryImp(NearByPharmacyRemotDataSourceImp(
-            Dio(),
-            AuthLocalDataSourceImpl(),
-          ))),
+            PharmacyNearbyRepositoryImp(
+              NearByPharmacyRemotDataSourceImp(dio, localDataSource),
+            ),
+          ),
           child: CustomerHomeScreen(
             onDashboard: () {},
             onNewOrder: () {},
@@ -58,12 +62,18 @@ class RoleGate extends StatelessWidget {
 
         // عنده pharmacyId
         if (user.pharmacyId != null) {
-          return const PharmacistDashboardGate();
+          return PharmacistDashboardGate(
+            dio: dio,
+            localDataSource: localDataSource,
+          );
         }
 
         // pharmacyId == null
         // نشوف هل عندنا Pharmacy محفوظة في الـ cache
-        return const PharmacistCacheGate();
+        return PharmacistCacheGate(
+          dio: dio,
+          localDataSource: localDataSource,
+        );
 
       // =========================
       // Super Admin
@@ -81,7 +91,14 @@ class RoleGate extends StatelessWidget {
 // =====================================================
 
 class PharmacistCacheGate extends StatelessWidget {
-  const PharmacistCacheGate({super.key});
+  final Dio dio;
+  final AuthLocalDataSource localDataSource;
+
+  const PharmacistCacheGate({
+    super.key,
+    required this.dio,
+    required this.localDataSource,
+  });
 
   static const storage = FlutterSecureStorage();
 
@@ -112,7 +129,10 @@ class PharmacistCacheGate extends StatelessWidget {
 
         // Pharmacy موجودة في الـ cache
         if (snapshot.data == true) {
-          return const PharmacistDashboardGate();
+          return PharmacistDashboardGate(
+            dio: dio,
+            localDataSource: localDataSource,
+          );
         }
 
         // مفيش Pharmacy في الـ cache
@@ -120,8 +140,8 @@ class PharmacistCacheGate extends StatelessWidget {
           create: (_) => PharmacyCubit(
             repository: PharmacyRepositoryImpl(
               EditPharmacyRemoteDataSourceImpl(
-                Dio(),
-                AuthLocalDataSourceImpl(),
+                dio,
+                localDataSource,
               ),
             ),
             storage: storage,
@@ -138,7 +158,14 @@ class PharmacistCacheGate extends StatelessWidget {
 // =====================================================
 
 class PharmacistDashboardGate extends StatelessWidget {
-  const PharmacistDashboardGate({super.key});
+  final Dio dio;
+  final AuthLocalDataSource localDataSource;
+
+  const PharmacistDashboardGate({
+    super.key,
+    required this.dio,
+    required this.localDataSource,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -146,8 +173,8 @@ class PharmacistDashboardGate extends StatelessWidget {
       create: (_) => IncomeCubit(
         repository: OrderRepositoryImpl(
           OrderRemoteDataSourceImpl(
-            Dio(),
-            AuthLocalDataSourceImpl(),
+            dio,
+            localDataSource,
           ),
         ),
       )

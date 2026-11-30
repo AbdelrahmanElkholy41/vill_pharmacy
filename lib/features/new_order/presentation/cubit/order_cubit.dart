@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widget/toast_message.dart';
+
 import '../../data/models/order_modal.dart';
 import '../../data/repositories/order_repository_impl.dart.dart';
 import 'order_state.dart';
@@ -19,7 +21,12 @@ class OrderCubit extends Cubit<OrderState> {
 
       emit(OrderSuccess(order));
     } catch (e) {
-      emit(OrderError(e.toString()));
+      emit(OrderError(
+        AppToast.getErrorMessage(
+          e,
+          fallback: 'تعذر إرسال طلبك الآن. تحقق من اتصالك وحاول مرة أخرى.',
+        ),
+      ));
     }
   }
 }

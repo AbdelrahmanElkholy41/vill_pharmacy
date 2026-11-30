@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/helpers/extensions.dart';
 import '../../../../core/routing/routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widget/toast_message.dart';
 
 import '../Cubit/register_cubit.dart';
 import '../Cubit/register_state.dart';
@@ -24,12 +25,7 @@ class RegisterScreen extends StatelessWidget {
         }
 
         if (state is RegisterError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-              backgroundColor: AppColors.primaryDark,
-            ),
-          );
+          AppToast.show(context, message: AppToast.getErrorMessage(state.message), type: ToastType.error);
         }
       },
       builder: (context, state) {

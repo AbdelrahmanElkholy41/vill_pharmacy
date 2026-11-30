@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../features/auth/data/datasource/auth_local_data_source.dart';
 
@@ -76,21 +77,25 @@ class DioClient {
             return handler.next(error);
           }
 
+          _debugLog('401 received for ${request.method} ${request.path}.');
+
           try {
             final newAccessToken = await _refreshAccessToken();
 
             if (newAccessToken == null) {
+              _debugLog('Refresh did not return a new access token.');
               return handler.next(error);
             }
 
             request.headers['Authorization'] = 'Bearer $newAccessToken';
-
             request.extra['retried'] = true;
 
+            _debugLog('Refresh succeeded. Retrying original request.');
             final response = await dio.fetch(request);
 
             return handler.resolve(response);
-          } catch (_) {
+          } catch (refreshError) {
+            _debugLog('Refresh/retry failed (${refreshError.runtimeType}).');
             return handler.next(error);
           }
         },
@@ -117,41 +122,67 @@ class DioClient {
     final refreshToken = await localDataSource.getRefreshToken();
 
     if (refreshToken == null || refreshToken.isEmpty) {
+      _debugLog('No refresh token found.');
       return null;
     }
 
     try {
+      _debugLog('Sending refresh request.');
       final response = await refreshDio.post(
         '/auth/refresh',
-        data: {
-          'refreshToken': refreshToken,
-        },
+        data: {'refreshToken': refreshToken},
       );
 
-      final data = response.data['data'];
+      // API responses are wrapped in { data: {...} } in this project.
+      // Keep a fallback for endpoints that return the payload directly.
+      final dynamic responseBody = response.data;
+      if (responseBody is! Map) {
+        throw const FormatException('Unexpected refresh response format');
+      }
 
-      final newAccessToken = data['accessToken'] as String?;
-      final newRefreshToken = data['refreshToken'] as String?;
+      final dynamic payload = responseBody['data'] ?? responseBody;
+      if (payload is! Map) {
+        throw const FormatException('Refresh response data is missing');
+      }
 
-      if (newAccessToken == null ||
-          newRefreshToken == null ||
-          newAccessToken.isEmpty ||
-          newRefreshToken.isEmpty) {
-        throw Exception('Invalid refresh response');
+      final newAccessToken = payload['accessToken'] as String?;
+      // Some backend implementations rotate the refresh token, while others
+      // return only a new access token. In the latter case keep the old one.
+      final newRefreshToken = payload['refreshToken'] as String?;
+
+      if (newAccessToken == null || newAccessToken.isEmpty) {
+        throw const FormatException('Refresh response has no access token');
       }
 
       await localDataSource.saveAccessToken(newAccessToken);
-      await localDataSource.saveRefreshToken(newRefreshToken);
+      if (newRefreshToken != null && newRefreshToken.isNotEmpty) {
+        await localDataSource.saveRefreshToken(newRefreshToken);
+      }
 
+      _debugLog(
+        newRefreshToken == null || newRefreshToken.isEmpty
+            ? 'New access token saved; existing refresh token retained.'
+            : 'New access and refresh tokens saved successfully.',
+      );
       return newAccessToken;
     } on DioException catch (e) {
       final statusCode = e.response?.statusCode;
+      _debugLog(
+        'Refresh endpoint failed with status: ${statusCode ?? 'unknown'}.',
+      );
 
+      // Only an explicit invalid/expired refresh token should clear the local
+      // session. Network errors and server errors should not destroy tokens.
       if (statusCode == 401 || statusCode == 403) {
         await localDataSource.clearTokens();
       }
-
       rethrow;
+    }
+  }
+
+  void _debugLog(String message) {
+    if (kDebugMode) {
+      debugPrint('[DioClient] $message');
     }
   }
 }

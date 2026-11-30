@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'core/network/dio_client.dart';
 import 'core/routing/app_router.dart';
 import 'core/routing/routes.dart';
 import 'core/theme/app_theme.dart';
@@ -16,24 +17,44 @@ import 'features/auth/presentation/screens/app_start.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final authLocalDataSource = AuthLocalDataSourceImpl();
+  final dioClient = DioClient(authLocalDataSource);
+  final appRouter = AppRouter(
+    authLocalDataSource: authLocalDataSource,
+    dioClient: dioClient,
+  );
+
   runApp(
     BlocProvider(
       create: (_) => AuthCubit(
-        AuthLocalDataSourceImpl(),
+        authLocalDataSource,
         LogoutUseCase(
           AuthRepositoryImpl(
-            AuthRemoteDataSourceImpl(Dio()),
-            AuthLocalDataSourceImpl(),
+            AuthRemoteDataSourceImpl(dioClient.dio),
+            authLocalDataSource,
           ),
         ),
       )..checkAuth(),
-      child: const PharmacyApp(),
+      child: PharmacyApp(
+        dio: dioClient.dio,
+        localDataSource: authLocalDataSource,
+        appRouter: appRouter,
+      ),
     ),
   );
 }
 
 class PharmacyApp extends StatelessWidget {
-  const PharmacyApp({super.key});
+  final Dio dio;
+  final AuthLocalDataSourceImpl localDataSource;
+  final AppRouter appRouter;
+
+  const PharmacyApp({
+    super.key,
+    required this.dio,
+    required this.localDataSource,
+    required this.appRouter,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -46,8 +67,8 @@ class PharmacyApp extends StatelessWidget {
           title: 'صيدلية القرية',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.theme,
-          home: AppStart(),
-          onGenerateRoute: AppRouter().generateRoute,
+          home: AppStart(dio: dio, localDataSource: localDataSource),
+          onGenerateRoute: appRouter.generateRoute,
         );
       },
     );

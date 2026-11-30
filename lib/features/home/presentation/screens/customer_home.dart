@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:pharmacy_app/core/helpers/extensions.dart';
+import '../../../../core/widget/toast_message.dart';
 import 'package:pharmacy_app/features/auth/domain/entities/user_entity.dart';
 import '../../../../core/routing/routes.dart';
 import '../cubit/pharmacy_near_cubit.dart';
@@ -143,6 +144,7 @@ class _PharmacyHomeScreenState extends State<CustomerHomeScreen> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
+automaticallyImplyLeading: false,
           actions: [
             IconButton(
               onPressed: () {
@@ -265,7 +267,7 @@ class _PharmacyHomeScreenState extends State<CustomerHomeScreen> {
 
               if (state is PharmacyNearError) {
                 return _buildMessage(
-                  state.message,
+                  AppToast.getErrorMessage(state.message),
                   showRetry: true,
                 );
               }

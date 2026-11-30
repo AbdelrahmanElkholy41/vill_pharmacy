@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/widget/toast_message.dart';
@@ -29,7 +28,7 @@ class LoginCubit extends Cubit<LoginState> {
       emit(
         LoginSuccess(response),
       );
-    } on DioException catch (e) {
+    } catch (e) {
       emit(LoginError(AppToast.getErrorMessage(e)));
     }
   }

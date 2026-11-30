@@ -52,11 +52,15 @@ import '../../features/setting_pharmacy/presentation/screens/pharmacy_profile_sc
 import '../../features/user_profile/presentation/screen/profile_screen.dart';
 
 class AppRouter {
-  final AuthLocalDataSourceImpl authLocalDataSource = AuthLocalDataSourceImpl();
-
-  late final DioClient dioClient = DioClient(authLocalDataSource);
+  final AuthLocalDataSourceImpl authLocalDataSource;
+  final DioClient dioClient;
 
   late final dio = dioClient.dio;
+
+  AppRouter({
+    required this.authLocalDataSource,
+    required this.dioClient,
+  });
 
   Route generateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -140,6 +144,8 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (_) => RoleGate(
             user: settings.arguments as UserEntity,
+            dio: dio,
+            localDataSource: authLocalDataSource,
           ),
         );
 
@@ -225,6 +231,8 @@ class AppRouter {
 
         return MaterialPageRoute(
           builder: (_) => CustomerShell(
+            dio: dio,
+            localDataSource: authLocalDataSource,
             child: ProfileScreen(user: user),
           ),
         );

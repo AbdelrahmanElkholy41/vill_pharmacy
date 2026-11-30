@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/widget/toast_message.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:pharmacy_app/core/helpers/extensions.dart';
 import 'package:pharmacy_app/core/routing/routes.dart';
@@ -210,7 +211,7 @@ class _PharmacyRegisterScreenState extends State<PharmacyRegisterScreen> {
           if (state is PharmacyError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.message),
+                content: Text(AppToast.getErrorMessage(state.message)),
                 backgroundColor: AppColors.red,
               ),
             );

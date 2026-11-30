@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/widget/toast_message.dart';
+
 import '../../data/models/order_modal.dart';
 import '../cubit/order_cubit.dart';
 import '../cubit/order_state.dart';
@@ -147,7 +149,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
             height: 110,
             child: Center(
               child: Text(
-                state.message,
+                AppToast.getErrorMessage(state.message),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -306,7 +308,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
         } else if (state is OrderError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(state.message),
+              content: Text(AppToast.getErrorMessage(state.message)),
             ),
           );
         }

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 class OrdersPalette {
@@ -8,9 +9,20 @@ class OrdersPalette {
   static const textDark = Color(0xFF1B1F1D);
   static const textMuted = Color(0xFF7A8580);
   static const orange = Color(0xFFE8782A);
-  static const searching = Color(0xFFE0A100);
-  static const searchingBg = Color(0xFFFFF6D9);
-  static const onTheWayBg = Color(0xFFE3F5EC);
-  static const rejected = Colors.white;
-  static Color rejectedBg = Colors.red.withOpacity(0.7);
+
+  // جاري البحث - أزرق
+  static const searching = Color(0xFF1976D2);
+  static const searchingBg = Color(0xFFE3F2FD);
+
+  // في الطريق - أصفر
+  static const onTheWay = Color(0xFFF9A825);
+  static const onTheWayBg = Color(0xFFFFF8E1);
+
+  // تم التوصيل - أخضر
+  static const delivered = Color(0xFF2E7D32);
+  static const deliveredBg = Color(0xFFE8F5E9);
+
+  // مرفوض - أحمر
+  static const rejected = Color(0xFFC62828);
+  static const rejectedBg = Color(0xFFFFEBEE);
 }

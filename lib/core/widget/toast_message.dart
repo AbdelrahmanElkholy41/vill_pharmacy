@@ -27,13 +27,11 @@ class AppToast {
         accentColor = const Color(0xFF16A34A);
         icon = Iconsax.tick_circle;
         break;
-
       case ToastType.error:
         backgroundColor = const Color(0xFFFEE2E2);
         accentColor = const Color(0xFFDC2626);
         icon = Iconsax.warning_2;
         break;
-
       case ToastType.warning:
         backgroundColor = const Color(0xFFFEF3C7);
         accentColor = const Color(0xFFD97706);
@@ -47,15 +45,12 @@ class AppToast {
         SnackBar(
           content: Row(
             children: [
-              Icon(
-                icon,
-                color: accentColor,
-                size: 24,
-              ),
+              Icon(icon, color: accentColor, size: 24),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   message,
+                  textDirection: TextDirection.rtl,
                   style: const TextStyle(
                     color: Color(0xFF27272A),
                     fontSize: 14,
@@ -70,10 +65,7 @@ class AppToast {
           duration: duration,
           dismissDirection: DismissDirection.horizontal,
           margin: const EdgeInsets.all(16),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 14,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -82,90 +74,136 @@ class AppToast {
       );
   }
 
-  static void showError(
-    BuildContext context,
-    Object error,
-  ) {
-    final message = getErrorMessage(error);
-
+  static void showError(BuildContext context, Object error) {
     show(
       context,
-      message: message,
+      message: getErrorMessage(error),
       type: ToastType.error,
       duration: const Duration(seconds: 4),
     );
   }
 
-  static String getErrorMessage(Object error) {
+  /// Converts technical/network errors into short, user-friendly Arabic text.
+  /// Raw Dio details and server implementation messages must never be shown.
+  static String getErrorMessage(
+    Object error, {
+    String fallback = 'حدث خطأ غير متوقع. حاول مرة أخرى.',
+  }) {
     if (error is DioException) {
-      final response = error.response;
-      final data = response?.data;
+      final statusCode = error.response?.statusCode;
+      final serverMessage = _arabicServerMessage(error.response?.data);
 
-      if (data is Map) {
-        final backendMessage = data['message'];
+      // Preserve a useful Arabic message returned by the backend only.
+      if (serverMessage != null) return serverMessage;
 
-        if (backendMessage is String && backendMessage.trim().isNotEmpty) {
-          return backendMessage;
-        }
-
-        if (backendMessage is List && backendMessage.isNotEmpty) {
-          return backendMessage.map((item) => item.toString()).join('\n');
-        }
+      switch (statusCode) {
+        case 400:
+          return 'البيانات المدخلة غير صحيحة. راجع البيانات وحاول مرة أخرى.';
+        case 401:
+          return 'انتهت صلاحية تسجيل الدخول. سجّل الدخول مرة أخرى.';
+        case 403:
+          return 'ليس لديك صلاحية لتنفيذ هذا الإجراء.';
+        case 404:
+          return 'المعلومات المطلوبة غير موجودة حاليًا.';
+        case 409:
+          return 'لا يمكن إتمام الطلب لأن البيانات مسجلة بالفعل أو يوجد تعارض.';
+        case 422:
+          return 'بعض البيانات غير مكتملة أو غير صحيحة. راجعها وحاول مرة أخرى.';
+        case 429:
+          return 'تم تنفيذ محاولات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.';
+        case 500:
+        case 502:
+        case 503:
+        case 504:
+          return 'الخدمة غير متاحة حاليًا. حاول مرة أخرى بعد قليل.';
       }
-
-      if (response == null) {
-        switch (error.type) {
-          case DioExceptionType.connectionTimeout:
-          case DioExceptionType.sendTimeout:
-          case DioExceptionType.receiveTimeout:
-            return 'انتهت مهلة الاتصال، حاول مرة أخرى';
-
-          case DioExceptionType.connectionError:
-            return 'تعذر الاتصال بالسيرفر، تأكد من الإنترنت';
-
-          case DioExceptionType.badCertificate:
-            return 'تعذر تأمين الاتصال بالسيرفر';
-
-          default:
-            return 'تعذر الاتصال بالسيرفر، حاول مرة أخرى';
-        }
+      switch (error.type) {
+        case DioExceptionType.connectionTimeout:
+        case DioExceptionType.sendTimeout:
+        case DioExceptionType.receiveTimeout:
+          return 'استغرق الاتصال وقتًا أطول من المعتاد. حاول مرة أخرى.';
+        case DioExceptionType.connectionError:
+          return 'لا يوجد اتصال بالإنترنت. تحقق من اتصالك وحاول مرة أخرى.';
+        case DioExceptionType.badCertificate:
+          return 'تعذر إنشاء اتصال آمن. حاول مرة أخرى لاحقًا.';
+        case DioExceptionType.cancel:
+          return 'تم إلغاء الطلب.';
+        case DioExceptionType.badResponse:
+          return fallback;
+        case DioExceptionType.unknown:
+          return 'تعذر الاتصال بالخدمة حاليًا. تحقق من الإنترنت وحاول مرة أخرى.';
+        case DioExceptionType.transformTimeout:
+          throw UnimplementedError();
       }
-
-      return 'حدث خطأ أثناء تنفيذ الطلب (${response.statusCode})';
     }
 
-// لو الخطأ Exception عادي
-    if (error is Exception) {
-      final message = error.toString().replaceFirst('Exception: ', '').trim();
+    // State objects sometimes carry an already formatted String rather than
+    // the original exception. Never expose technical strings to the UI.
+    final message = error is String
+        ? error.trim()
+        : error is Exception
+            ? error.toString().replaceFirst('Exception: ', '').trim()
+            : '';
 
-      if (message.isNotEmpty) {
+    if (message.isNotEmpty) {
+      // Preserve Arabic business messages produced by the application.
+      if (RegExp(r'[\u0600-\u06FF]').hasMatch(message)) {
         return message;
       }
+
+      // Handle common technical text defensively if it reaches presentation.
+      final normalized = message.toLowerCase();
+      if (normalized.contains('socketexception') ||
+          normalized.contains('failed host lookup') ||
+          normalized.contains('network is unreachable')) {
+        return 'لا يوجد اتصال بالإنترنت. تحقق من اتصالك وحاول مرة أخرى.';
+      }
+      if (normalized.contains('timeoutexception') ||
+          normalized.contains('timed out')) {
+        return 'استغرق الاتصال وقتًا أطول من المعتاد. حاول مرة أخرى.';
+      }
+      if (normalized.contains('401') ||
+          normalized.contains('unauthorized')) {
+        return 'انتهت صلاحية تسجيل الدخول. سجّل الدخول مرة أخرى.';
+      }
+      if (normalized.contains('dioexception') ||
+          normalized.contains('exception') ||
+          normalized.contains('null')) {
+        return fallback;
+      }
     }
 
-    return 'حدث خطأ غير متوقع، حاول مرة أخرى';
+    return fallback;
   }
 
-  static void showSuccess(
-    BuildContext context,
-    String message,
-  ) {
-    show(
-      context,
-      message: message,
-      type: ToastType.success,
-    );
+  static String? _arabicServerMessage(dynamic data) {
+    if (data is! Map) return null;
+    final message = data['message'];
+
+    if (message is String &&
+        message.trim().isNotEmpty &&
+        RegExp(r'[\u0600-\u06FF]').hasMatch(message)) {
+      return message.trim();
+    }
+
+    if (message is List) {
+      final arabicMessages = message
+          .whereType<String>()
+          .where((item) => RegExp(r'[\u0600-\u06FF]').hasMatch(item))
+          .map((item) => item.trim())
+          .where((item) => item.isNotEmpty)
+          .toList();
+      if (arabicMessages.isNotEmpty) return arabicMessages.join('\n');
+    }
+
+    return null;
   }
 
-  /// رسالة تحذير
-  static void showWarning(
-    BuildContext context,
-    String message,
-  ) {
-    show(
-      context,
-      message: message,
-      type: ToastType.warning,
-    );
+  static void showSuccess(BuildContext context, String message) {
+    show(context, message: message, type: ToastType.success);
+  }
+
+  static void showWarning(BuildContext context, String message) {
+    show(context, message: message, type: ToastType.warning);
   }
 }

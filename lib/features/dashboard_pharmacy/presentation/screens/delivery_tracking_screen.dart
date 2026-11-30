@@ -16,7 +16,7 @@ class DeliveryTrackingScreen extends StatelessWidget {
     return BlocConsumer<AllOrderCubit, AllOrderState>(
       listener: (context, state) {
         if (state is AllOrderError) {
-          AppToast.show(message: state.message, context);
+          AppToast.showError(context, state.message);
         }
       },
       builder: (context, state) {

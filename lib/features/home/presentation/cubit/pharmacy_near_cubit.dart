@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widget/toast_message.dart';
+
 import '../../data/repositories/pharmacy_nearby_repository.dart';
 import 'pharmacy_near_state.dart';
 
@@ -25,7 +27,12 @@ class PharmacyNearCubit extends Cubit<PharmacyNearState> {
       );
     } catch (e) {
       emit(
-        PharmacyNearError(e.toString()),
+        PharmacyNearError(
+          AppToast.getErrorMessage(
+            e,
+            fallback: 'تعذر تحميل الصيدليات القريبة منك. حاول مرة أخرى.',
+          ),
+        ),
       );
     }
   }

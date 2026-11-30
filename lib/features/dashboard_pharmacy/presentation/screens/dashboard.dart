@@ -63,7 +63,7 @@ class PharmacyDashboardScreen extends StatelessWidget {
               if (state is IncomeError) {
                 AppToast.show(
                   context,
-                  message: state.message,
+                  message: AppToast.getErrorMessage(state.message),
                   type: ToastType.error,
                 );
               }

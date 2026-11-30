@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widget/toast_message.dart';
 import '../../../user_profile/presentation/widget/logout_buttom.dart';
 import '../Cubit/register_pharmacy_cubit.dart';
 import '../Cubit/register_pharmacy_state.dart';
@@ -40,13 +41,10 @@ class _PharmacyProfileScreenState extends State<PharmacyProfileScreen> {
       textDirection: TextDirection.rtl,
       child: BlocConsumer<PharmacyCubit, PharmacyState>(
         listener: (context, state) {
-          if (state is PharmacyError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: const Color(0xFFEF4444),
-              ),
-            );
+          if (state is PharmacyActionError) {
+            AppToast.showError(context, state.message);
+          } else if (state is PharmacyError) {
+            AppToast.showError(context, state.message);
           }
         },
         builder: (context, state) {

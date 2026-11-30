@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../home/presentation/screens/role_get.dart';
-import '../../data/datasource/auth_local_data_source_impl.dart';
+import '../../data/datasource/auth_local_data_source.dart';
 import '../../data/datasource/auth_remote_data_source_impl.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/usecases/login_use_case.dart';
@@ -12,7 +12,14 @@ import '../Cubit/login_cubit.dart';
 import 'login.dart';
 
 class AppStart extends StatelessWidget {
-  const AppStart({super.key});
+  final Dio dio;
+  final AuthLocalDataSource localDataSource;
+
+  const AppStart({
+    super.key,
+    required this.dio,
+    required this.localDataSource,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +28,8 @@ class AppStart extends StatelessWidget {
         if (state is AuthAuthenticated) {
           return RoleGate(
             user: state.user,
+            dio: dio,
+            localDataSource: localDataSource,
           );
         }
 
@@ -29,8 +38,8 @@ class AppStart extends StatelessWidget {
             create: (_) => LoginCubit(
               LoginUseCase(
                 AuthRepositoryImpl(
-                  AuthRemoteDataSourceImpl(Dio()),
-                  AuthLocalDataSourceImpl(),
+                  AuthRemoteDataSourceImpl(dio),
+                  localDataSource,
                 ),
               ),
             ),

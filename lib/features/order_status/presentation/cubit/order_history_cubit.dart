@@ -1,5 +1,5 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pharmacy_app/core/widget/toast_message.dart';
 import 'package:pharmacy_app/features/order_status/data/repoistory/order_history_repoistory.dart';
 
 import 'order_history_stats.dart';
@@ -21,19 +21,13 @@ class OrderHistoryCubit extends Cubit<OrderHistoryState> {
           stats: const {},
         ),
       );
-    } on DioException catch (e) {
-      emit(
-        OrderHistoryFailure(
-          e.response?.data is Map
-              ? (e.response?.data['message']?.toString() ??
-                  'حصل خطأ أثناء تحميل الطلبات')
-              : 'تعذر الاتصال بالسيرفر، حاول مرة تانية',
-        ),
-      );
     } catch (e) {
       emit(
-        const OrderHistoryFailure(
-          'حصل خطأ أثناء تحميل سجل الطلبات',
+        OrderHistoryFailure(
+          AppToast.getErrorMessage(
+            e,
+            fallback: 'تعذر تحميل سجل الطلبات. حاول مرة أخرى.',
+          ),
         ),
       );
     }
