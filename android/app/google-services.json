@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "85278837690",
+    "project_id": "ahmed-abdallah-10dc4",
+    "storage_bucket": "ahmed-abdallah-10dc4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:85278837690:android:7afe54d4088a83b9c82b83",
+        "android_client_info": {
+          "package_name": "com.example.pharmacy"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "85278837690-g54ligev6fnj38k69c8pugln0a88djhi.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC3fe8wXyqX7k2ypH7FSHhMVElV900YgRw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "85278837690-g54ligev6fnj38k69c8pugln0a88djhi.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

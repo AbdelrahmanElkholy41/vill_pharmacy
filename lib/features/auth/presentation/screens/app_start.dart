@@ -1,8 +1,10 @@
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../home/presentation/screens/role_get.dart';
+import '../../../../core/notification/notification_service.dart';
 import '../../data/datasource/auth_local_data_source.dart';
 import '../../data/datasource/auth_remote_data_source_impl.dart';
 import '../../data/repositories/auth_repository_impl.dart';
@@ -14,13 +16,14 @@ import 'login.dart';
 class AppStart extends StatelessWidget {
   final Dio dio;
   final AuthLocalDataSource localDataSource;
+  final NotificationService notificationService;
 
   const AppStart({
     super.key,
     required this.dio,
     required this.localDataSource,
+    required this.notificationService,
   });
-
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<AuthCubit, AuthState>(
@@ -43,7 +46,9 @@ class AppStart extends StatelessWidget {
                 ),
               ),
             ),
-            child: Login(),
+            child: Login(
+              notificationService: notificationService,
+            ),
           );
         }
 

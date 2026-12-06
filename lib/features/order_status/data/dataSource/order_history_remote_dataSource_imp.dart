@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../../core/network/dio_client.dart';
 import '../../../auth/data/datasource/auth_local_data_source.dart';
 import '../modal/order_history_customer.dart';
 import 'order_history_remote_dataSource.dart';
@@ -13,9 +14,11 @@ class OrderHistoryRemoteDatasourceImp implements OrderHistoryRemoteDatasource {
   @override
   Future<List<OrderHistoryModel>> getOrderHistory() async {
     final token = await localDataSource.getAccessToken();
+    print(token);
+
     try {
       final response = await dio.get(
-        'https://pharmacy-nu-ivory.vercel.app/api/v1/orders/my',
+        '${DioClient.baseUrl}/api/v1/orders/my',
         queryParameters: {
           'page': 1,
           'limit': 15,
@@ -49,7 +52,7 @@ class OrderHistoryRemoteDatasourceImp implements OrderHistoryRemoteDatasource {
 
     try {
       await dio.post(
-        'https://pharmacy-nu-ivory.vercel.app/api/v1/orders/$orderId/delivered',
+        '${DioClient.baseUrl}/api/v1/orders/$orderId/delivered',
         options: Options(
           headers: {
             'Authorization': 'Bearer $token',

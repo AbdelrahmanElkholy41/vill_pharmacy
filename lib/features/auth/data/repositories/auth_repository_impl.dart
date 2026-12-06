@@ -1,3 +1,4 @@
+
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 
@@ -11,9 +12,9 @@ class AuthRepositoryImpl implements AuthRepository {
   final AuthLocalDataSource localDataSource;
 
   AuthRepositoryImpl(
-    this.remoteDataSource,
-    this.localDataSource,
-  );
+      this.remoteDataSource,
+      this.localDataSource,
+      );
 
   @override
   Future<AuthResponseEntity> login(LoginEntity request) async {
@@ -77,14 +78,22 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() async {
-    final token = await localDataSource.getAccessToken();
-    final retoken = await localDataSource.getRefreshToken();
+    String? token;
 
-    if (retoken != null) {}
-    if (token != null) {
-      await remoteDataSource.logout(token);
+    try {
+      token = await localDataSource.getAccessToken();
+    } catch (_) {
+      // Continue with local cleanup even if reading the token fails.
     }
 
-    await localDataSource.clearTokens();
+    try {
+      if (token != null && token.isNotEmpty) {
+        await remoteDataSource.logout(token);
+      }
+    } catch (_) {
+      // Remote logout is best-effort; local logout must still complete.
+    } finally {
+      await localDataSource.clearTokens();
+    }
   }
 }

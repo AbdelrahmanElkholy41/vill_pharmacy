@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:pharmacy_app/features/new_order/data/datasource/remot_data_source.dart';
 
+import '../../../../core/network/dio_client.dart';
 import '../../../auth/data/datasource/auth_local_data_source.dart';
 import '../models/order_modal.dart';
 
@@ -29,7 +30,7 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource {
     });
 
     final response = await dio.post(
-      "https://pharmacy-nu-ivory.vercel.app/api/v1/orders",
+      "${DioClient.baseUrl}/api/v1/orders",
       data: formData,
       options: Options(
         headers: {
@@ -46,7 +47,7 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource {
     final token = await localDataSource.getAccessToken();
 
     final response = await dio.get(
-      "https://pharmacy-nu-ivory.vercel.app/api/v1/orders/pharmacy/incoming",
+      "${DioClient.baseUrl}/api/v1/orders/pharmacy/incoming",
       options: Options(
         headers: {
           "Authorization": "Bearer $token",
@@ -68,7 +69,7 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource {
     final token = await localDataSource.getAccessToken();
 
     await dio.patch(
-      "https://pharmacy-nu-ivory.vercel.app/api/v1/orders/$orderId/accept",
+      "${DioClient.baseUrl}/api/v1/orders/$orderId/accept",
       data: {
         "price": price,
         "estimatedDeliveryMinutes": deliveryTime,
@@ -89,7 +90,7 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource {
     final token = await localDataSource.getAccessToken();
 
     await dio.patch(
-      "https://pharmacy-nu-ivory.vercel.app/api/v1/orders/$orderId/reject",
+      "${DioClient.baseUrl}/api/v1/orders/$orderId/reject",
       data: {
         "rejectionReason": reson,
       },
@@ -106,7 +107,7 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource {
     final token = await localDataSource.getAccessToken();
 
     await dio.patch(
-      "https://pharmacy-nu-ivory.vercel.app/api/v1/orders/$orderId/preparing",
+      "${DioClient.baseUrl}/api/v1/orders/$orderId/preparing",
       options: Options(
         headers: {
           "Authorization": "Bearer $token",

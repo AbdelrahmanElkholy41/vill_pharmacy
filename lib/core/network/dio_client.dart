@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../../features/auth/data/datasource/auth_local_data_source.dart';
 
 class DioClient {
-  static const String baseUrl = 'https://pharmacy-nu-ivory.vercel.app/api/v1';
+  static const String baseUrl = 'https://pharmacy-eight-sable.vercel.app';
 
   final AuthLocalDataSource localDataSource;
 
