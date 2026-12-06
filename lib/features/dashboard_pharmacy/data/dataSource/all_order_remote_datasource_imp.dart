@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../../core/network/dio_client.dart';
 import '../../../auth/data/datasource/auth_local_data_source.dart';
 import '../modal/all_order_modal.dart';
 import 'all_order_remote_datasource.dart';
@@ -13,7 +14,7 @@ class AllOrderRemoteDatasourceImp implements AllOrderRemoteDatasource {
   Future<List<AllOrderModal>> getAllOrders() async {
     final token = await localDataSource.getAccessToken();
     final response = await dio.get(
-      "https://pharmacy-nu-ivory.vercel.app/api/v1/orders/pharmacy/all",
+      "${DioClient.baseUrl}/api/v1/orders/pharmacy/all",
       options: Options(
         headers: {
           "Authorization": "Bearer $token",

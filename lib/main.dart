@@ -1,11 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'core/network/dio_client.dart';
 import 'core/routing/app_router.dart';
-import 'core/routing/routes.dart';
 import 'core/theme/app_theme.dart';
 
 import 'features/auth/data/datasource/auth_local_data_source_impl.dart';
@@ -14,9 +15,18 @@ import 'features/auth/data/repositories/auth_repository_impl.dart';
 import 'features/auth/domain/usecases/logout_use_case.dart';
 import 'features/auth/presentation/Cubit/auth_cubit.dart';
 import 'features/auth/presentation/screens/app_start.dart';
+import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  FirebaseMessaging.onBackgroundMessage(
+    firebaseMessagingBackgroundHandler,
+  );
+
   final authLocalDataSource = AuthLocalDataSourceImpl();
   final dioClient = DioClient(authLocalDataSource);
   final appRouter = AppRouter(
@@ -44,6 +54,16 @@ Future<void> main() async {
   );
 }
 
+@pragma('vm:entry-point')
+Future<void> firebaseMessagingBackgroundHandler(
+    RemoteMessage message,
+    ) async {
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  debugPrint('Background message: ${message.messageId}');
+}
 class PharmacyApp extends StatelessWidget {
   final Dio dio;
   final AuthLocalDataSourceImpl localDataSource;
@@ -67,8 +87,11 @@ class PharmacyApp extends StatelessWidget {
           title: 'صيدلية القرية',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.theme,
-          home: AppStart(dio: dio, localDataSource: localDataSource),
-          onGenerateRoute: appRouter.generateRoute,
+          home: AppStart(
+            dio: dio,
+            localDataSource: localDataSource,
+            notificationService: appRouter.notificationService,
+          ),          onGenerateRoute: appRouter.generateRoute,
         );
       },
     );

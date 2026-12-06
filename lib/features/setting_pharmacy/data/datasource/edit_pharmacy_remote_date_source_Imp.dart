@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:pharmacy_app/features/auth/data/datasource/auth_local_data_source.dart';
 import 'package:pharmacy_app/features/setting_pharmacy/data/models/pharmacy_modal.dart';
 
+import '../../../../core/network/dio_client.dart';
 import 'edit_pharmacy_remote_date_source.dart';
 
 class EditPharmacyRemoteDataSourceImpl implements EditPharmacyRemoteDataSource {
@@ -20,7 +21,7 @@ class EditPharmacyRemoteDataSourceImpl implements EditPharmacyRemoteDataSource {
     final token = await localDataSource.getAccessToken();
 
     final response = await dio.post(
-      'https://pharmacy-nu-ivory.vercel.app/api/v1/pharmacies/register',
+      '${DioClient.baseUrl}/api/v1/pharmacies/register',
       data: request.toJson(),
       options: Options(
         headers: {
@@ -38,7 +39,7 @@ class EditPharmacyRemoteDataSourceImpl implements EditPharmacyRemoteDataSource {
     final token = await localDataSource.getAccessToken();
 
     final response = await dio.get(
-      'https://pharmacy-nu-ivory.vercel.app/api/v1/pharmacies/my',
+      '${DioClient.baseUrl}/api/v1/pharmacies/my',
       options: Options(
         headers: {
           'Authorization': 'Bearer $token',
@@ -54,7 +55,7 @@ class EditPharmacyRemoteDataSourceImpl implements EditPharmacyRemoteDataSource {
     final token = await localDataSource.getAccessToken();
 
     await dio.patch(
-      'https://pharmacy-nu-ivory.vercel.app/api/v1/pharmacies/my/open-status',
+      '${DioClient.baseUrl}/api/v1/pharmacies/my/open-status',
       data: {
         'isOpen': status,
       },

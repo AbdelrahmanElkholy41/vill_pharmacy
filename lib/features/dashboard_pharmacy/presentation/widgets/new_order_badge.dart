@@ -5,25 +5,25 @@ class NewOrderBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const color = Color(0xFFE0A21F); // أصفر هادئ يدل على انتظار القرار
+    const color = Color(0xFF1769AA);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.10),
+        color: const Color(0xFFEAF3FB),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withOpacity(0.25)),
+        border: Border.all(color: const Color(0xFFC9DFF2)),
       ),
       child: const Row(
         children: [
-          Icon(Icons.fiber_new_rounded, color: color, size: 22),
+          Icon(Icons.hourglass_top_rounded, color: color, size: 20),
           SizedBox(width: 10),
           Expanded(
             child: Text(
               'طلب جديد — بانتظار قرارك',
               style: TextStyle(
                 fontSize: 14,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w700,
                 color: color,
               ),
             ),

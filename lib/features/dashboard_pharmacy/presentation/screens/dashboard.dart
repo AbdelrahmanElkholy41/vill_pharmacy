@@ -197,20 +197,28 @@ class PharmacyDashboardScreen extends StatelessWidget {
                         onAccept: () {
                           final incomeCubit = context.read<IncomeCubit>();
 
-                          showDialog(
+                          showModalBottomSheet<void>(
                             context: context,
-                            builder: (_) {
-                              return DialogCard(
-                                onConfirm: (price, deliveryTime) {
-                                  incomeCubit.acceptOrder(
-                                    order.id,
-                                    price,
-                                    deliveryTime,
-                                  );
-                                  incomeCubit.prepareOrder(order.id);
-                                },
-                              );
-                            },
+                            isScrollControlled: true,
+                            useSafeArea: true,
+                            backgroundColor: Colors.white,
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(24),
+                              ),
+                            ),
+                            builder: (_) => DialogCard(
+                              orderNumber: order.orderNumber,
+                              orderDetails: order.details,
+                              onConfirm: (price, deliveryTime) {
+                                incomeCubit.acceptOrder(
+                                  order.id,
+                                  price,
+                                  deliveryTime,
+                                );
+                                incomeCubit.prepareOrder(order.id);
+                              },
+                            ),
                           );
                         },
                         onReject: () {

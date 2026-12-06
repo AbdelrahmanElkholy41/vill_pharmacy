@@ -44,6 +44,7 @@ class OrderInfoCard extends StatelessWidget {
             icon: Icons.confirmation_number_outlined,
             label: 'رقم الطلب',
             value: orderNumber,
+            valueDirection: TextDirection.ltr,
           ),
           const Divider(height: 24, color: AppColors.border),
           InfoTile(

@@ -37,6 +37,7 @@ import '../../features/new_order/data/repositories/order_repository_impl.dart.da
 import '../../features/new_order/presentation/cubit/order_cubit.dart';
 import '../../features/new_order/presentation/screens/new_order.dart';
 
+import '../../features/notification/data/datasource/notification_remote_datasource.dart';
 import '../../features/order_status/data/dataSource/order_history_remote_dataSource_imp.dart';
 import '../../features/order_status/data/repoistory/order_history_repoistory.dart';
 import '../../features/order_status/presentation/cubit/order_history_cubit.dart';
@@ -50,13 +51,17 @@ import '../../features/setting_pharmacy/presentation/screens/pharmacy_edit_scree
 import '../../features/setting_pharmacy/presentation/screens/pharmacy_profile_screen.dart';
 
 import '../../features/user_profile/presentation/screen/profile_screen.dart';
+import '../notification/notification_service.dart';
 
 class AppRouter {
   final AuthLocalDataSourceImpl authLocalDataSource;
   final DioClient dioClient;
 
-  late final dio = dioClient.dio;
 
+  late final dio = dioClient.dio;
+  late final notificationService = NotificationService(
+    remoteDataSource: NotificationRemoteDataSourceImpl(dio),
+  );
   AppRouter({
     required this.authLocalDataSource,
     required this.dioClient,
@@ -75,7 +80,10 @@ class AppRouter {
                 ),
               ),
             ),
-            child: Login(),
+            child: Login(
+              notificationService: notificationService,
+
+            ),
           ),
         );
 

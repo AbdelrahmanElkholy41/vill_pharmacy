@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../new_order/data/models/order_modal.dart';
 import '../Cubit/income_cubit.dart';
 import '../widgets/dialog_card_accepted.dart';
+import '../widgets/dialog_card_regict.dart';
 import '../widgets/new_order_badge.dart';
 import '../widgets/order_decision_bar.dart';
 import '../widgets/order_info_card.dart';
@@ -28,17 +29,24 @@ class OrderDetailsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                PrescriptionImageCard(imageUrl: order.prescriptionImage),
-                const SizedBox(height: 16),
                 const NewOrderBadge(),
                 const SizedBox(height: 16),
-                OrderInfoCard(
-                  customerName: order.customer!.fullName,
-                  orderNumber: order.customer!.phone,
-                  address: order.customer!.address,
-                ),
-                const SizedBox(height: 16),
                 OrderNotesCard(notes: order.details),
+                if (order.prescriptionImage != null &&
+                    order.prescriptionImage!.trim().isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  PrescriptionImageCard(imageUrl: order.prescriptionImage),
+                ],
+                const SizedBox(height: 16),
+                OrderInfoCard(
+                  customerName: order.customer?.fullName.trim().isNotEmpty == true
+                      ? order.customer!.fullName
+                      : 'غير متاح',
+                  orderNumber: order.orderNumber,
+                  address: order.customer?.address.trim().isNotEmpty == true
+                      ? order.customer!.address
+                      : 'سيظهر العنوان بعد قبول الطلب',
+                ),
               ],
             ),
           ),
@@ -46,23 +54,32 @@ class OrderDetailsScreen extends StatelessWidget {
         bottomNavigationBar: OrderDecisionBar(
           onAccept: () {
             final incomeCubit = context.read<IncomeCubit>();
-            showDialog(
+            showModalBottomSheet<void>(
               context: context,
-              builder: (_) {
-                return DialogCard(
-                  onConfirm: (price, deliveryTime) {
-                    incomeCubit.acceptOrder(
-                      order.id,
-                      price,
-                      deliveryTime,
-                    );
-                    Navigator.of(context).pop();
-                  },
-                );
-              },
+              isScrollControlled: true,
+              useSafeArea: true,
+              backgroundColor: Colors.white,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              builder: (_) => DialogCard(
+                orderNumber: order.orderNumber,
+                orderDetails: order.details,
+                onConfirm: (price, deliveryTime) {
+                  incomeCubit.acceptOrder(order.id, price, deliveryTime);
+                },
+              ),
             );
           },
-          onReject: () {},
+          onReject: () {
+            showDialog(
+              context: context,
+              builder: (_) => DialogCardRegict(
+                onConfirm: (reason) =>
+                    context.read<IncomeCubit>().rejectOrder(order.id, reason),
+              ),
+            );
+          },
         ),
       ),
     );

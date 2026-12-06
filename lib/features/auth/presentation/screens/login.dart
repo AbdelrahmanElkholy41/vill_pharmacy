@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/helpers/extensions.dart';
+import '../../../../core/notification/notification_service.dart';
 import '../../../../core/routing/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widget/toast_message.dart';
@@ -11,25 +12,48 @@ import '../widgets/auth_header.dart';
 import '../widgets/auth_text_field.dart';
 
 class Login extends StatelessWidget {
-  Login({super.key});
+  Login({
+    super.key,
+    required this.notificationService,
+  });
+
+  final NotificationService notificationService;
+
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
-
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<LoginCubit, LoginState>(listener: (context, state) {
-      if (state is LoginError) {
-        AppToast.show(context, message: AppToast.getErrorMessage(state.message), type: ToastType.error);
-      }
-      if (state is LoginSuccess) {
-        context.read<AuthCubit>().login(state.response.user);
+    return BlocConsumer<LoginCubit, LoginState>(
+        listener: (context, state) async {
+          if (state is LoginError) {
+            AppToast.show(
+              context,
+              message: AppToast.getErrorMessage(state.message),
+              type: ToastType.error,
+            );
+          }
 
-        context.pushNamed(
-          Routes.RoleGeta,
-          arguments: state.response.user,
-        );
-      }
-    }, builder: (context, state) {
+          if (state is LoginSuccess) {
+            final user = state.response.user;
+
+            context.read<AuthCubit>().login(user);
+
+            try {
+              await notificationService.registerDevice();
+            } catch (e) {
+              debugPrint(
+                'Notification registration failed: ${e.runtimeType}',
+              );
+            }
+
+            if (!context.mounted) return;
+
+            context.pushNamed(
+              Routes.RoleGeta,
+              arguments: user,
+            );
+          }
+        }, builder: (context, state) {
       return Scaffold(
           body: Directionality(
         textDirection: TextDirection.rtl,

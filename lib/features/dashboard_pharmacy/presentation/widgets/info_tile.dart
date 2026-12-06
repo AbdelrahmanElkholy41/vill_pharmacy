@@ -6,12 +6,14 @@ class InfoTile extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
+  final TextDirection valueDirection;
 
   const InfoTile({
     super.key,
     required this.icon,
     required this.label,
     required this.value,
+    this.valueDirection = TextDirection.rtl,
   });
 
   @override
@@ -38,12 +40,16 @@ class InfoTile extends StatelessWidget {
                     fontSize: 12, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 3),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+              Directionality(
+                textDirection: valueDirection,
+                child: Text(
+                  value,
+                  textAlign: TextAlign.start,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
             ],

@@ -24,6 +24,7 @@ OrderStatus parseOrderStatus(String status) {
   }
 }
 
+
 class OrderHistoryModel {
   final String id;
   final String orderNumber;
@@ -45,33 +46,33 @@ class OrderHistoryModel {
   final DateTime? rejectedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final PharmacyInfoModel? pharmacy;
 
   const OrderHistoryModel({
     required this.id,
     required this.orderNumber,
     required this.customerId,
-    required this.targetPharmacyId,
-    required this.acceptedPharmacyId,
-    required this.acceptedBy,
+    this.targetPharmacyId,
+    this.acceptedPharmacyId,
+    this.acceptedBy,
     required this.details,
-    required this.prescriptionImageUrl,
+    this.prescriptionImageUrl,
     required this.hasPrescriptionImage,
     required this.status,
-    required this.price,
+    this.price,
     required this.currency,
-    required this.estimatedDeliveryMinutes,
-    required this.rejectionReason,
-    required this.acceptedAt,
-    required this.preparingAt,
-    required this.deliveredAt,
-    required this.rejectedAt,
+    this.estimatedDeliveryMinutes,
+    this.rejectionReason,
+    this.acceptedAt,
+    this.preparingAt,
+    this.deliveredAt,
+    this.rejectedAt,
     required this.createdAt,
     required this.updatedAt,
+    this.pharmacy,
   });
 
-  factory OrderHistoryModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory OrderHistoryModel.fromJson(Map<String, dynamic> json) {
     return OrderHistoryModel(
       id: json['id'] as String,
       orderNumber: json['orderNumber'] as String,
@@ -81,12 +82,13 @@ class OrderHistoryModel {
       acceptedBy: json['acceptedBy'] as String?,
       details: json['details'] as String? ?? '',
       prescriptionImageUrl: json['prescriptionImageUrl'] as String?,
-      hasPrescriptionImage: json['hasPrescriptionImage'] as bool? ?? false,
+      hasPrescriptionImage:
+      json['hasPrescriptionImage'] as bool? ?? false,
       status: parseOrderStatus(json['status'] as String),
       price: (json['price'] as num?)?.toDouble(),
       currency: json['currency'] as String? ?? 'EGP',
       estimatedDeliveryMinutes:
-          (json['estimatedDeliveryMinutes'] as num?)?.toInt(),
+      (json['estimatedDeliveryMinutes'] as num?)?.toInt(),
       rejectionReason: json['rejectionReason'] as String?,
       acceptedAt: _parseDate(json['acceptedAt']),
       preparingAt: _parseDate(json['preparingAt']),
@@ -94,6 +96,11 @@ class OrderHistoryModel {
       rejectedAt: _parseDate(json['rejectedAt']),
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
+      pharmacy: json['pharmacy'] == null
+          ? null
+          : PharmacyInfoModel.fromJson(
+        json['pharmacy'] as Map<String, dynamic>,
+      ),
     );
   }
 
@@ -124,9 +131,9 @@ class OrderHistoryModel {
       'rejectedAt': rejectedAt?.toIso8601String(),
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
+      'pharmacy': pharmacy?.toJson(),
     };
   }
-
   String _statusToJson(OrderStatus status) {
     switch (status) {
       case OrderStatus.onTheWay:
@@ -142,3 +149,38 @@ class OrderHistoryModel {
 
   bool get isActive => status != OrderStatus.delivered;
 }
+
+
+class PharmacyInfoModel {
+  final String id;
+  final String? nameAr;
+  final String? nameEn;
+
+  const PharmacyInfoModel({
+    required this.id,
+    this.nameAr,
+    this.nameEn,
+  });
+
+  factory PharmacyInfoModel.fromJson(Map<String, dynamic> json) {
+    final name = json['name'] as Map<String, dynamic>?;
+
+    return PharmacyInfoModel(
+      id: json['id'] as String,
+      nameAr: name?['ar'] as String?,
+      nameEn: name?['en'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': {
+        'ar': nameAr,
+        'en': nameEn,
+      },
+    };
+  }
+}
+
+

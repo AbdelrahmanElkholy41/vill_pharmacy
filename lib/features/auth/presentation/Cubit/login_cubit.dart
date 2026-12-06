@@ -1,4 +1,6 @@
+
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../../core/widget/toast_message.dart';
 import '../../domain/entities/user_entity.dart';
@@ -25,10 +27,11 @@ class LoginCubit extends Cubit<LoginState> {
         ),
       );
 
-      emit(
-        LoginSuccess(response),
-      );
-    } catch (e) {
+      emit(LoginSuccess(response));
+    } catch (e, stackTrace) {
+      debugPrint('LOGIN ERROR: $e');
+      debugPrint('LOGIN STACKTRACE: $stackTrace');
+
       emit(LoginError(AppToast.getErrorMessage(e)));
     }
   }
