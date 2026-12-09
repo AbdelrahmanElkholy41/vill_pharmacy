@@ -6,8 +6,14 @@ import '../../../../core/theme/app_colors.dart';
 class SaveButton extends StatelessWidget {
   final bool saving;
   final VoidCallback onPressed;
+  final String label;
 
-  const SaveButton({required this.saving, required this.onPressed});
+  const SaveButton({
+    super.key,
+    required this.saving,
+    required this.onPressed,
+    this.label = 'حفظ',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -32,8 +38,8 @@ class SaveButton extends StatelessWidget {
                   color: Colors.white,
                 ),
               )
-            : const Text(
-                'حفظ التعديلات',
+            : Text(
+                label,
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
               ),
       ),

@@ -1,4 +1,3 @@
-
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 
@@ -11,10 +10,7 @@ class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource remoteDataSource;
   final AuthLocalDataSource localDataSource;
 
-  AuthRepositoryImpl(
-      this.remoteDataSource,
-      this.localDataSource,
-      );
+  AuthRepositoryImpl(this.remoteDataSource, this.localDataSource);
 
   @override
   Future<AuthResponseEntity> login(LoginEntity request) async {
@@ -25,17 +21,11 @@ class AuthRepositoryImpl implements AuthRepository {
 
     final response = await remoteDataSource.login(loginRequest);
 
-    await localDataSource.saveAccessToken(
-      response.data.accessToken,
-    );
+    await localDataSource.saveAccessToken(response.data.accessToken);
 
-    await localDataSource.saveRefreshToken(
-      response.data.refreshToken,
-    );
+    await localDataSource.saveRefreshToken(response.data.refreshToken);
 
-    await localDataSource.saveUser(
-      response.data.user.toEntity(),
-    );
+    await localDataSource.saveUser(response.data.user.toEntity());
 
     return AuthResponseEntity(
       user: response.data.user.toEntity(),
@@ -57,17 +47,11 @@ class AuthRepositoryImpl implements AuthRepository {
 
     final response = await remoteDataSource.register(registerRequest);
 
-    await localDataSource.saveAccessToken(
-      response.data.accessToken,
-    );
+    await localDataSource.saveAccessToken(response.data.accessToken);
 
-    await localDataSource.saveRefreshToken(
-      response.data.refreshToken,
-    );
+    await localDataSource.saveRefreshToken(response.data.refreshToken);
 
-    await localDataSource.saveUser(
-      response.data.user.toEntity(),
-    );
+    await localDataSource.saveUser(response.data.user.toEntity());
 
     return AuthResponseEntity(
       user: response.data.user.toEntity(),

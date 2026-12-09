@@ -1,4 +1,3 @@
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/foundation.dart';
 
@@ -13,18 +12,12 @@ class LoginCubit extends Cubit<LoginState> {
 
   LoginCubit(this.loginUseCase) : super(LoginInitial());
 
-  Future<void> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> login({required String email, required String password}) async {
     emit(LoginLoading());
 
     try {
       final response = await loginUseCase(
-        LoginEntity(
-          email: email,
-          password: password,
-        ),
+        LoginEntity(email: email, password: password),
       );
 
       emit(LoginSuccess(response));

@@ -1,60 +1,43 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/widget/app_widgets.dart';
 import '../../data/modal/order_history_customer.dart';
 import '../../../../core/theme/orders_palette.dart';
 
 class OrderStatusChip extends StatelessWidget {
   final OrderStatus status;
 
-  const OrderStatusChip({
-    super.key,
-    required this.status,
-  });
+  const OrderStatusChip({super.key, required this.status});
 
   @override
   Widget build(BuildContext context) {
-    final (label, fg, bg) = switch (status) {
+    final (label, fg, bg, icon) = switch (status) {
       OrderStatus.searching => (
-          'جاري البحث',
-          OrdersPalette.searching,
-          OrdersPalette.searchingBg,
-        ),
+        'بندوّر على صيدلية',
+        OrdersPalette.searching,
+        OrdersPalette.searchingBg,
+        Icons.search_rounded,
+      ),
       OrderStatus.onTheWay => (
-          'في الطريق',
-          OrdersPalette.onTheWay,
-          OrdersPalette.onTheWayBg,
-        ),
+        'في الطريق',
+        OrdersPalette.onTheWay,
+        OrdersPalette.onTheWayBg,
+        Icons.delivery_dining_rounded,
+      ),
       OrderStatus.delivered => (
-          'تم التوصيل',
-          OrdersPalette.delivered,
-          OrdersPalette.deliveredBg,
-        ),
+        'تم التوصيل',
+        OrdersPalette.delivered,
+        OrdersPalette.deliveredBg,
+        Icons.check_circle_rounded,
+      ),
       OrderStatus.rejected => (
-          'تم رفض الطلب',
-          OrdersPalette.rejected,
-          OrdersPalette.rejectedBg,
-        ),
+        'اترفض',
+        OrdersPalette.rejected,
+        OrdersPalette.rejectedBg,
+        Icons.cancel_rounded,
+      ),
     };
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 4,
-      ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: fg.withValues(alpha: 0.5),
-        ),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: fg,
-        ),
-      ),
-    );
+    return StatusPill(label: label, color: fg, background: bg, icon: icon);
   }
 }

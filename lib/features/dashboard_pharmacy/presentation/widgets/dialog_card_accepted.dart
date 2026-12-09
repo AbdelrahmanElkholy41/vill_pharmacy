@@ -1,277 +1,251 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/helpers/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widget/app_widgets.dart';
 
-/// محتوى Bottom Sheet موحّد لقبول الطلب من الوارد أو شاشة التفاصيل.
-class DialogCard extends StatefulWidget {
-  const DialogCard({
-    super.key,
-    required this.onConfirm,
-    this.orderNumber,
-    this.orderDetails,
-  });
-
-  final void Function(double price, int deliveryTime) onConfirm;
-  final String? orderNumber;
-  final String? orderDetails;
-
-  @override
-  State<DialogCard> createState() => _DialogCardState();
+/// Bottom Sheet واحدة لقبول الطلب (بتتفتح من القايمة ومن التفاصيل).
+///
+/// بترجع `true` لو الصيدلي أكّد وتم التنفيذ، وإلا null.
+/// [onConfirm] بيتم انتظاره والـ sheet بتبان فيها loading لحد ما يخلص.
+Future<bool?> showAcceptOrderSheet(
+  BuildContext context, {
+  required String orderNumber,
+  required String summary,
+  required Future<void> Function(double price, int deliveryMinutes) onConfirm,
+}) {
+  return showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => Directionality(
+      textDirection: TextDirection.rtl,
+      child: AcceptOrderSheet(
+        orderNumber: orderNumber,
+        summary: summary,
+        onConfirm: onConfirm,
+      ),
+    ),
+  );
 }
 
-class _DialogCardState extends State<DialogCard> {
-  final _formKey = GlobalKey<FormState>();
-  final _priceController = TextEditingController();
-  int _selectedDeliveryTime = 30;
+class AcceptOrderSheet extends StatefulWidget {
+  final String orderNumber;
+  final String summary;
+  final Future<void> Function(double price, int deliveryMinutes) onConfirm;
 
-  static const _deliveryOptions = [15, 30, 45, 60];
+  const AcceptOrderSheet({
+    super.key,
+    required this.orderNumber,
+    required this.summary,
+    required this.onConfirm,
+  });
+
+  @override
+  State<AcceptOrderSheet> createState() => _AcceptOrderSheetState();
+}
+
+class _AcceptOrderSheetState extends State<AcceptOrderSheet> {
+  static const _presets = [15, 30, 45, 60];
+
+  final _priceController = TextEditingController();
+  final _customController = TextEditingController();
+
+  int? _minutes; // القيمة المختارة من الـ chips
+  bool _custom = false; // "وقت آخر"
+  bool _submitting = false;
 
   @override
   void dispose() {
     _priceController.dispose();
+    _customController.dispose();
     super.dispose();
   }
 
-  void _handleConfirm() {
-    if (!_formKey.currentState!.validate()) return;
+  double? get _price =>
+      double.tryParse(_normalize(_priceController.text).replaceAll(',', '.'));
 
-    final price = double.parse(_priceController.text.trim());
-    widget.onConfirm(price, _selectedDeliveryTime);
-    Navigator.of(context).pop();
+  int? get _deliveryMinutes =>
+      _custom ? int.tryParse(_normalize(_customController.text)) : _minutes;
+
+  /// بيحوّل الأرقام العربية لإنجليزي عشان parse (لو الكيبورد عربي).
+  String _normalize(String input) {
+    const ar = '٠١٢٣٤٥٦٧٨٩';
+    final b = StringBuffer();
+    for (final ch in input.trim().split('')) {
+      final i = ar.indexOf(ch);
+      b.write(i >= 0 ? '$i' : ch);
+    }
+    return b.toString();
+  }
+
+  bool get _valid {
+    final p = _price;
+    final m = _deliveryMinutes;
+    return p != null && p > 0 && m != null && m > 0;
+  }
+
+  Future<void> _submit() async {
+    if (!_valid || _submitting) return;
+    setState(() => _submitting = true);
+    try {
+      await widget.onConfirm(_price!, _deliveryMinutes!);
+      if (mounted) Navigator.of(context).pop(true);
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: bottomInset),
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + bottomInset),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'قبول الطلب',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 12),
+
+            // ملخص الطلب — عشان الصيدلي يفتكر بيسعّر إيه
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.background,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
                 children: [
-                  Center(
-                    child: Container(
-                      width: 42,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFD5DDE3),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
+                  const Icon(
+                    Icons.medication_outlined,
+                    color: AppColors.primary,
                   ),
-                  const SizedBox(height: 22),
-                  const Text(
-                    'تحديد السعر ووقت التوصيل',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 19,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'راجع بيانات الطلب ثم أرسل عرضك للعميل',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13,
-                    ),
-                  ),
-                  if ((widget.orderDetails ?? '').trim().isNotEmpty ||
-                      (widget.orderNumber ?? '').trim().isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE9F7F4),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if ((widget.orderDetails ?? '').trim().isNotEmpty)
-                            Text(
-                              widget.orderDetails!,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 14,
-                              ),
-                            ),
-                          if ((widget.orderNumber ?? '').trim().isNotEmpty) ...[
-                            const SizedBox(height: 6),
-                            Row(
-                              children: [
-                                const Text(
-                                  'طلب رقم',
-                                  style: TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                Directionality(
-                                  textDirection: TextDirection.ltr,
-                                  child: Text(
-                                    widget.orderNumber!,
-                                    style: const TextStyle(
-                                      color: AppColors.textSecondary,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 20),
-                  const Text(
-                    'سعر الأدوية',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  TextFormField(
-                    controller: _priceController,
-                    autofocus: true,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                    ],
-                    decoration: InputDecoration(
-                      hintText: 'مثال: 75',
-                      suffixText: 'ج',
-                      filled: true,
-                      fillColor: const Color(0xFFF7F9FC),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 15,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(
-                          color: AppColors.primary,
-                          width: 1.5,
-                        ),
-                      ),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'من فضلك أدخل سعر الأدوية';
-                      }
-                      final price = double.tryParse(value.trim());
-                      if (price == null || price <= 0) {
-                        return 'أدخل سعرًا صحيحًا أكبر من صفر';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'وقت التوصيل المتوقع',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: _deliveryOptions.map((minutes) {
-                      final selected = _selectedDeliveryTime == minutes;
-                      final label = minutes == 60 ? 'ساعة' : '$minutes دقيقة';
-                      return ChoiceChip(
-                        label: Text(label),
-                        selected: selected,
-                        showCheckmark: false,
-                        onSelected: (_) {
-                          setState(() => _selectedDeliveryTime = minutes);
-                        },
-                        selectedColor: const Color(0xFFD9F2EC),
-                        backgroundColor: const Color(0xFFF7F9FC),
-                        labelStyle: TextStyle(
-                          color: selected
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w500,
-                        ),
-                        side: BorderSide(
-                          color: selected
-                              ? AppColors.primary
-                              : AppColors.border,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: _handleConfirm,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text(
-                        'تأكيد وإرسال العرض',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text(
-                      'إلغاء',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      widget.summary.isEmpty
+                          ? 'طلب بصورة روشتة'
+                          : widget.summary,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    Fmt.orderNo(widget.orderNumber),
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: AppColors.textMuted,
                     ),
                   ),
                 ],
               ),
             ),
-          ),
+            const SizedBox(height: 20),
+
+            // السعر
+            const Text(
+              'السعر للعميل',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _priceController,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩.,]')),
+              ],
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(
+                hintText: '0',
+                suffixText: 'ج',
+                suffixStyle: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // وقت التوصيل
+            const Text(
+              'وقت التوصيل المتوقع',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final m in _presets)
+                  ChoiceChip(
+                    label: Text(Fmt.minutes(m)),
+                    selected: !_custom && _minutes == m,
+                    onSelected: (_) => setState(() {
+                      _custom = false;
+                      _minutes = m;
+                    }),
+                  ),
+                ChoiceChip(
+                  label: const Text('وقت آخر'),
+                  selected: _custom,
+                  onSelected: (_) => setState(() => _custom = true),
+                ),
+              ],
+            ),
+            if (_custom) ...[
+              const SizedBox(height: 10),
+              TextField(
+                controller: _customController,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩]')),
+                ],
+                onChanged: (_) => setState(() {}),
+                decoration: const InputDecoration(
+                  hintText: 'مثال: 20',
+                  suffixText: 'دقيقة',
+                ),
+              ),
+            ],
+            const SizedBox(height: 24),
+
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _submitting
+                        ? null
+                        : () => Navigator.of(context).pop(),
+                    child: const Text('إلغاء'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: AppButton(
+                    label: 'تأكيد وقبول الطلب',
+                    loading: _submitting,
+                    onPressed: _valid ? _submit : null,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

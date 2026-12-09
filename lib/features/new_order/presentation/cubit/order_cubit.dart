@@ -11,9 +11,7 @@ class OrderCubit extends Cubit<OrderState> {
 
   OrderCubit(this.repository) : super(OrderInitial());
 
-  Future<void> createOrder(
-    CreateOrderRequestModel request,
-  ) async {
+  Future<void> createOrder(CreateOrderRequestModel request) async {
     emit(OrderLoading());
 
     try {
@@ -21,12 +19,14 @@ class OrderCubit extends Cubit<OrderState> {
 
       emit(OrderSuccess(order));
     } catch (e) {
-      emit(OrderError(
-        AppToast.getErrorMessage(
-          e,
-          fallback: 'تعذر إرسال طلبك الآن. تحقق من اتصالك وحاول مرة أخرى.',
+      emit(
+        OrderError(
+          AppToast.getErrorMessage(
+            e,
+            fallback: 'تعذر إرسال طلبك الآن. تحقق من اتصالك وحاول مرة أخرى.',
+          ),
         ),
-      ));
+      );
     }
   }
 }

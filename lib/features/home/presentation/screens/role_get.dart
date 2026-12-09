@@ -70,10 +70,7 @@ class RoleGate extends StatelessWidget {
 
         // pharmacyId == null
         // نشوف هل عندنا Pharmacy محفوظة في الـ cache
-        return PharmacistCacheGate(
-          dio: dio,
-          localDataSource: localDataSource,
-        );
+        return PharmacistCacheGate(dio: dio, localDataSource: localDataSource);
 
       // =========================
       // Super Admin
@@ -90,7 +87,7 @@ class RoleGate extends StatelessWidget {
 // Pharmacist Cache Gate
 // =====================================================
 
-class PharmacistCacheGate extends StatelessWidget {
+class PharmacistCacheGate extends StatefulWidget {
   final Dio dio;
   final AuthLocalDataSource localDataSource;
 
@@ -100,54 +97,65 @@ class PharmacistCacheGate extends StatelessWidget {
     required this.localDataSource,
   });
 
+  @override
+  State<PharmacistCacheGate> createState() => _PharmacistCacheGateState();
+}
+
+class _PharmacistCacheGateState extends State<PharmacistCacheGate> {
   static const storage = FlutterSecureStorage();
 
+  // الـ future بيتعمل مرة واحدة (مش مع كل build)
+  late Future<bool> _future = _hasCachedPharmacy();
+
   Future<bool> _hasCachedPharmacy() async {
-    final cachedPharmacy = await storage.read(
-      key: 'pharmacy',
-    );
+    final cachedPharmacy = await storage.read(key: 'pharmacy');
 
     // مجرد وجود Pharmacy في الـ cache
     // معناه إن الصيدلي عنده Pharmacy
     return cachedPharmacy != null;
   }
 
+  /// بعد نجاح التسجيل: نعيد الفحص فيدخل على الداشبورد مباشرة.
+  void _recheck() => setState(() => _future = _hasCachedPharmacy());
+
+  Widget _registerScreen() {
+    return BlocProvider(
+      create: (_) => PharmacyCubit(
+        repository: PharmacyRepositoryImpl(
+          EditPharmacyRemoteDataSourceImpl(
+            widget.dio,
+            widget.localDataSource,
+          ),
+        ),
+        storage: storage,
+      ),
+      child: PharmacyRegisterScreen(onRegistered: _recheck),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<bool>(
-      future: _hasCachedPharmacy(),
+      future: _future,
       builder: (context, snapshot) {
         // لسه بنقرأ من الـ storage
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const CupertinoActivityIndicator();
-        }
-
-        // حصل Error في قراءة الـ storage
-        if (snapshot.hasError) {
-          return const PharmacyRegisterScreen();
+          return const ColoredBox(
+            color: Color(0xFFF6F8F7),
+            child: Center(child: CupertinoActivityIndicator()),
+          );
         }
 
         // Pharmacy موجودة في الـ cache
         if (snapshot.data == true) {
           return PharmacistDashboardGate(
-            dio: dio,
-            localDataSource: localDataSource,
+            dio: widget.dio,
+            localDataSource: widget.localDataSource,
           );
         }
 
-        // مفيش Pharmacy في الـ cache
-        return BlocProvider(
-          create: (_) => PharmacyCubit(
-            repository: PharmacyRepositoryImpl(
-              EditPharmacyRemoteDataSourceImpl(
-                dio,
-                localDataSource,
-              ),
-            ),
-            storage: storage,
-          ),
-          child: const PharmacyRegisterScreen(),
-        );
+        // مفيش Pharmacy في الـ cache (أو حصل خطأ في القراءة)
+        return _registerScreen();
       },
     );
   }
@@ -170,16 +178,14 @@ class PharmacistDashboardGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => IncomeCubit(
-        repository: OrderRepositoryImpl(
-          OrderRemoteDataSourceImpl(
-            dio,
-            localDataSource,
-          ),
-        ),
-      )
-        ..getOrders()
-        ..startPolling(),
+      create: (_) =>
+          IncomeCubit(
+              repository: OrderRepositoryImpl(
+                OrderRemoteDataSourceImpl(dio, localDataSource),
+              ),
+            )
+            ..getOrders()
+            ..startPolling(),
       child: PharmacyDashboardScreen(
         onBack: () {
           Navigator.pop(context);

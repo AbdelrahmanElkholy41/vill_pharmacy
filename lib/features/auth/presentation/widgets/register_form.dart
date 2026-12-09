@@ -45,13 +45,13 @@ class _RegisterFormState extends State<RegisterForm> {
     if (!formKey.currentState!.validate()) return;
 
     context.read<RegisterCubit>().register(
-          fullName: name.text.trim(),
-          email: email.text.trim(),
-          phone: phone.text.trim(),
-          password: password.text,
-          role: role,
-          address: address.text,
-        );
+      fullName: name.text.trim(),
+      email: email.text.trim(),
+      phone: phone.text.trim(),
+      password: password.text,
+      role: role,
+      address: address.text,
+    );
   }
 
   @override
@@ -108,9 +108,7 @@ class _RegisterFormState extends State<RegisterForm> {
               },
             ),
             const SizedBox(height: 25),
-            RegisterButton(
-              onPressed: submit,
-            ),
+            RegisterButton(onPressed: submit),
             const SizedBox(height: 15),
             const RegisterFooter(),
           ],

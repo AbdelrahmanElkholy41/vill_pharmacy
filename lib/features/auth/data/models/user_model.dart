@@ -39,12 +39,8 @@ class UserModel {
       deletedAt: json['deletedAt'] != null
           ? DateTime.parse(json['deletedAt'] as String)
           : null,
-      createdAt: DateTime.parse(
-        json['createdAt'] as String,
-      ),
-      updatedAt: DateTime.parse(
-        json['updatedAt'] as String,
-      ),
+      createdAt: DateTime.parse(json['createdAt'] as String),
+      updatedAt: DateTime.parse(json['updatedAt'] as String),
     );
   }
 
@@ -64,9 +60,9 @@ class UserModel {
     };
   }
 
-// =========================
-// Model -> Entity
-// =========================
+  // =========================
+  // Model -> Entity
+  // =========================
 
   UserEntity toEntity() {
     return UserEntity(

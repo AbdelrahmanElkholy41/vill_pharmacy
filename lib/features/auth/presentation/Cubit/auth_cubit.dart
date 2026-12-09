@@ -10,17 +10,10 @@ class AuthCubit extends Cubit<AuthState> {
   final AuthLocalDataSource localDataSource;
   final LogoutUseCase logoutUseCase;
 
-  AuthCubit(
-    this.localDataSource,
-    this.logoutUseCase,
-  ) : super(AuthInitial());
+  AuthCubit(this.localDataSource, this.logoutUseCase) : super(AuthInitial());
 
   void login(UserEntity user) {
-    emit(
-      AuthAuthenticated(
-        user: user,
-      ),
-    );
+    emit(AuthAuthenticated(user: user));
   }
 
   Future<void> logout() async {
@@ -36,11 +29,7 @@ class AuthCubit extends Cubit<AuthState> {
     final user = await localDataSource.getUser();
 
     if (token != null && token.isNotEmpty && user != null) {
-      emit(
-        AuthAuthenticated(
-          user: user,
-        ),
-      );
+      emit(AuthAuthenticated(user: user));
     } else {
       emit(AuthUnauthenticated());
     }

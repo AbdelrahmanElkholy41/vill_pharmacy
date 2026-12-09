@@ -24,10 +24,7 @@ class CustomerShell extends StatelessWidget {
     return BlocProvider(
       create: (_) => OrderHistoryCubit(
         OrderHistoryRepoistory(
-          OrderHistoryRemoteDatasourceImp(
-            dio,
-            localDataSource,
-          ),
+          OrderHistoryRemoteDatasourceImp(dio, localDataSource),
         ),
       )..getOrderHistory(),
       child: child,

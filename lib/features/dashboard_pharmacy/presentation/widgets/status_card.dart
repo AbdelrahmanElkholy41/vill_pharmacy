@@ -1,277 +1,138 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/helpers/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widget/app_widgets.dart';
 import '../../data/modal/all_order_modal.dart';
 
+/// كارت طلب في مرحلة التوصيل (في الطريق / تم التوصيل).
 class StatusCard extends StatelessWidget {
   final AllOrderModal order;
 
-  const StatusCard({
-    super.key,
-    required this.order,
-  });
+  const StatusCard({super.key, required this.order});
 
   bool get isDelivering =>
       order.status == 'accepted' || order.status == 'preparing';
 
+  /// الوقت المتوقع للوصول = وقت القبول + الدقائق اللي الصيدلي حددها.
+  String? get _eta {
+    final accepted = order.acceptedAt;
+    final minutes = order.estimatedDeliveryMinutes;
+    if (!isDelivering || accepted == null || minutes == null) return null;
+    return Fmt.time(accepted.add(Duration(minutes: minutes)));
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(12.r),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 8.r,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+    final address = order.customer.address ?? '';
+    final eta = _eta;
+
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8.w,
-            runSpacing: 8.h,
+          Row(
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              StatusPill(
+                label: isDelivering ? 'في الطريق' : 'تم التوصيل',
+                color: isDelivering ? AppColors.warning : AppColors.success,
+                background: isDelivering
+                    ? AppColors.warningBg
+                    : AppColors.successBg,
+                icon: isDelivering
+                    ? Icons.delivery_dining_rounded
+                    : Icons.check_circle_rounded,
+              ),
+              const Spacer(),
+              Text(
+                Fmt.orderNo(order.orderNumber),
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            order.details.isEmpty ? 'طلب بصورة روشتة' : order.details,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 16,
+              height: 1.5,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          if (order.hasPrescriptionImage) ...[
+            const SizedBox(height: 6),
+            const InfoLine(
+              icon: Icons.image_outlined,
+              text: 'روشتة مرفقة',
+              color: AppColors.primary,
+            ),
+          ],
+          const SizedBox(height: 12),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 16,
+            runSpacing: 8,
+            children: [
+              InfoLine(
+                icon: Icons.person_outline_rounded,
+                text: order.customer.fullName,
+              ),
+              InfoLine(
+                icon: Icons.location_on_outlined,
+                text: address.isEmpty ? 'العنوان غير متوفر' : address,
+              ),
+              InfoLine(
+                icon: Icons.payments_outlined,
+                text: Fmt.price(order.price),
+                color: AppColors.primary,
+                bold: true,
+              ),
+            ],
+          ),
+          if (eta != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.warningBg,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
                 children: [
-                  Icon(
-                    Icons.receipt_long_outlined,
-                    size: 17.sp,
-                    color: Colors.grey.shade700,
+                  const Icon(
+                    Icons.schedule_rounded,
+                    size: 18,
+                    color: AppColors.warning,
                   ),
-                  SizedBox(width: 5.w),
+                  const SizedBox(width: 8),
                   Text(
-                    order.isTargeted ? 'موجّه للصيدلية' : 'طلب جديد',
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      color: Colors.grey.shade700,
-                    ),
-                  ),
-                  SizedBox(width: 8.w),
-                  Text(
-                    'رقم: ${order.orderNumber}',
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      color: Colors.grey.shade600,
+                    'الوصول المتوقع $eta',
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.warning,
                     ),
                   ),
                 ],
               ),
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 9.w,
-                  vertical: 5.h,
-                ),
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.purple.withOpacity(0.10)),
-                  color: isDelivering
-                      ? Colors.amberAccent[400]
-                      : Colors.green[400],
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: Text(
-                  isDelivering ? 'في الطريق' : 'تم التوصيل',
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    color: Colors.green[50],
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          SizedBox(height: 12.h),
-
-          // Order details
-          Text(
-            order.details,
-            textAlign: TextAlign.right,
-            style: TextStyle(
-              fontSize: 14.sp,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF222222),
             ),
-          ),
-
-          // Prescription image indicator
-          if (order.hasPrescriptionImage) ...[
-            SizedBox(height: 6.h),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Text(
-                  'يوجد صورة روشتة',
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    color: Colors.green.shade700,
-                  ),
-                ),
-                SizedBox(width: 4.w),
-                Icon(
-                  Icons.image_outlined,
-                  size: 16.sp,
-                  color: Colors.green.shade700,
-                ),
-              ],
-            ),
-          ],
-
-          SizedBox(height: 12.h),
-          Divider(height: 1, color: Colors.grey.shade200),
-          SizedBox(height: 12.h),
-
-          // Customer, address and price horizontally
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                flex: 3,
-                child: _InfoItem(
-                  icon: Icons.person_outline,
-                  text: order.customer.fullName,
-                ),
-              ),
-              SizedBox(width: 8.w),
-              Expanded(
-                flex: 4,
-                child: _InfoItem(
-                  icon: Icons.location_on_outlined,
-                  text: order.customer.address ?? 'العنوان غير متوفر',
-                ),
-              ),
-              SizedBox(width: 8.w),
-              Expanded(
-                flex: 3,
-                child: _InfoItem(
-                  icon: Icons.payments_outlined,
-                  text: '${order.price} ج',
-                  color: Colors.green.shade700,
-                  bold: true,
-                ),
-              ),
-            ],
-          ),
-
-          SizedBox(height: 14.h),
-
-          // Delivery status
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(vertical: 10.h),
-            decoration: BoxDecoration(
-              color: Colors.green.withOpacity(0.09),
-              borderRadius: BorderRadius.circular(9.r),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Text(
-                    isDelivering ? 'جاري التوصيل' : 'تم التوصيل بنجاح',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.green.shade700,
-                    ),
-                  ),
-                ),
-                SizedBox(width: 6.w),
-                Icon(
-                  isDelivering
-                      ? Icons.delivery_dining_outlined
-                      : Icons.check_circle_outline,
-                  size: 18.sp,
-                  color: Colors.green.shade700,
-                ),
-              ],
-            ),
-          ),
-
-          // Reject button
-          if (order.isTargeted) ...[
-            SizedBox(height: 9.h),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  // اربط هنا دالة رفض الطلب الموجودة عندك.
-                },
-                icon: Icon(Icons.close, size: 16.sp),
-                label: Text(
-                  'رفض الطلب',
-                  style: TextStyle(fontSize: 12.sp),
-                ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.red,
-                  side: const BorderSide(color: Colors.red),
-                  padding: EdgeInsets.symmetric(vertical: 8.h),
-                  minimumSize: Size(0, 36.h),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(9.r),
-                  ),
-                ),
-              ),
+          ] else if (!isDelivering && order.deliveredAt != null) ...[
+            const SizedBox(height: 12),
+            InfoLine(
+              icon: Icons.check_circle_outline_rounded,
+              text: 'اتسلم ${Fmt.dateTime(order.deliveredAt!)}',
+              color: AppColors.success,
             ),
           ],
         ],
       ),
-    );
-  }
-}
-
-class _InfoItem extends StatelessWidget {
-  final IconData icon;
-  final String text;
-  final Color? color;
-  final bool bold;
-
-  const _InfoItem({
-    required this.icon,
-    required this.text,
-    this.color,
-    this.bold = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final itemColor = color ?? AppColors.primaryDark;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          icon,
-          size: 16.sp,
-          color: color ?? Colors.purple.withOpacity(0.8),
-        ),
-        SizedBox(width: 4.w),
-        Expanded(
-          child: Text(
-            text,
-            textAlign: TextAlign.right,
-            softWrap: true,
-            style: TextStyle(
-              fontSize: 11.sp,
-              fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-              color: itemColor,
-            ),
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
     );
   }
 }

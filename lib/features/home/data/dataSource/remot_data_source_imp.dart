@@ -10,28 +10,17 @@ class NearByPharmacyRemotDataSourceImp
   final Dio dio;
   final AuthLocalDataSource localDataSource;
 
-  NearByPharmacyRemotDataSourceImp(
-    this.dio,
-    this.localDataSource,
-  );
+  NearByPharmacyRemotDataSourceImp(this.dio, this.localDataSource);
 
   @override
   Future<List<PharmacyModel>> getNearbyPharmacy(double lat, double lng) async {
     final token = await localDataSource.getAccessToken();
     final response = await dio.get(
       "${DioClient.baseUrl}/api/v1/pharmacies/nearby?lat=$lat&lng=$lng&maxDistanceMeters=1000000",
-      options: Options(
-        headers: {
-          "Authorization": "Bearer $token",
-        },
-      ),
+      options: Options(headers: {"Authorization": "Bearer $token"}),
     );
 
     final List<dynamic> data = response.data["data"];
-    return data
-        .map(
-          (json) => PharmacyModel.fromJson(json),
-        )
-        .toList();
+    return data.map((json) => PharmacyModel.fromJson(json)).toList();
   }
 }

@@ -2,9 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class pharmacyResponsible extends StatelessWidget {
-  const pharmacyResponsible({
-    super.key,
-  });
+  const pharmacyResponsible({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -25,25 +23,38 @@ class pharmacyResponsible extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('صيدلية النور',
-                      style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF111827))),
+                  Text(
+                    'صيدلية النور',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF111827),
+                    ),
+                  ),
                   SizedBox(height: 4),
-                  Row(children: [
-                    Text('⭐', style: TextStyle(fontSize: 12)),
-                    SizedBox(width: 4),
-                    Text('4.5',
-                        style:
-                            TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
-                    SizedBox(width: 6),
-                    Text('•', style: TextStyle(color: Color(0xFF9CA3AF))),
-                    SizedBox(width: 6),
-                    Text('١٢٠+ طلب',
-                        style:
-                            TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
-                  ]),
+                  Row(
+                    children: [
+                      Text('⭐', style: TextStyle(fontSize: 12)),
+                      SizedBox(width: 4),
+                      Text(
+                        '4.5',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
+                      SizedBox(width: 6),
+                      Text('•', style: TextStyle(color: Color(0xFF9CA3AF))),
+                      SizedBox(width: 6),
+                      Text(
+                        '١٢٠+ طلب',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ],
@@ -54,8 +65,10 @@ class pharmacyResponsible extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Text('شارع الجمهورية - وسط البلد',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF374151))),
+              Text(
+                'شارع الجمهورية - وسط البلد',
+                style: TextStyle(fontSize: 13, color: Color(0xFF374151)),
+              ),
               SizedBox(width: 6),
               Text('📍', style: TextStyle(fontSize: 13)),
             ],
@@ -64,11 +77,14 @@ class pharmacyResponsible extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Text('010 1234 5678',
-                  style: TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF22C55E),
-                      fontWeight: FontWeight.w600)),
+              Text(
+                '010 1234 5678',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF22C55E),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               SizedBox(width: 6),
               Text('📞', style: TextStyle(fontSize: 13)),
             ],
@@ -77,8 +93,10 @@ class pharmacyResponsible extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Text('وقت التوصيل المتوقع: ٢٠ دقيقة',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF374151))),
+              Text(
+                'وقت التوصيل المتوقع: ٢٠ دقيقة',
+                style: TextStyle(fontSize: 13, color: Color(0xFF374151)),
+              ),
               SizedBox(width: 6),
               Text('🕐', style: TextStyle(fontSize: 13)),
             ],

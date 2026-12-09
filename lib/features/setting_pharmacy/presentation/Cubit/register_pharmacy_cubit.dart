@@ -12,24 +12,34 @@ class PharmacyCubit extends Cubit<PharmacyState> {
   final PharmacyRepositoryImpl repository;
   final FlutterSecureStorage storage;
 
+  static const _cacheKey = 'pharmacy';
+
   PharmacyCubit({
     required this.repository,
     required this.storage,
   }) : super(PharmacyInitial());
 
-  Future<void> registerPharmacy(
-    RegisterPharmacyRequest pharmacy,
-  ) async {
+  Future<PharmacyModel?> _readCache() async {
+    final raw = await storage.read(key: _cacheKey);
+    if (raw == null) return null;
+    try {
+      return PharmacyModel.fromJson(jsonDecode(raw));
+    } catch (_) {
+      // كاش تالف: نمسحه ونكمل كأنه مفيش كاش
+      await storage.delete(key: _cacheKey);
+      return null;
+    }
+  }
+
+  Future<void> _writeCache(PharmacyModel pharmacy) =>
+      storage.write(key: _cacheKey, value: jsonEncode(pharmacy.toJson()));
+
+  Future<void> registerPharmacy(RegisterPharmacyRequest pharmacy) async {
     emit(PharmacyLoading());
 
     try {
       final result = await repository.registerPharmacy(pharmacy);
-
-      await storage.write(
-        key: 'pharmacy',
-        value: jsonEncode(result.toJson()),
-      );
-
+      await _writeCache(result);
       emit(PharmacySuccess(result));
     } catch (e) {
       emit(PharmacyError(AppToast.getErrorMessage(
@@ -39,94 +49,54 @@ class PharmacyCubit extends Cubit<PharmacyState> {
     }
   }
 
+  /// بيعرض الكاش فورًا لو موجود، وبعدها بيحدّث من السيرفر بشكل صامت.
   Future<void> getPharmacy() async {
-    emit(PharmacyLoading());
+    final cached = await _readCache();
+
+    if (cached != null) {
+      emit(PharmacySuccess(cached));
+    } else {
+      emit(PharmacyLoading());
+    }
 
     try {
-      final cachedPharmacy = await storage.read(
-        key: 'pharmacy',
-      );
-
-      if (cachedPharmacy != null) {
-        final pharmacy = PharmacyModel.fromJson(
-          jsonDecode(cachedPharmacy),
-        );
-
-        print('Pharmacy loaded from cache');
-
-        emit(PharmacySuccess(pharmacy));
-        return;
-      }
-
-      // 2. لو مفيش كاش، هات من الـ API
-      final result = await repository.getPharmacy();
-
-      // 3. خزّنها في الكاش
-      await storage.write(
-        key: 'pharmacy',
-        value: jsonEncode(result.toJson()),
-      );
-
-      print('Pharmacy loaded from API and cached');
-
-      emit(PharmacySuccess(result));
+      final fresh = await repository.getPharmacy();
+      await _writeCache(fresh);
+      if (!isClosed) emit(PharmacySuccess(fresh));
     } catch (e) {
-      emit(PharmacyError(AppToast.getErrorMessage(
-        e,
-        fallback: 'تعذر إتمام العملية الخاصة بالصيدلية. حاول مرة أخرى.',
-      )));
+      // لو في بيانات معروضة من الكاش نسكت، ولو مفيش نبيّن الخطأ
+      if (cached == null && !isClosed) {
+        emit(PharmacyError(AppToast.getErrorMessage(
+          e,
+          fallback: 'تعذر تحميل بيانات الصيدلية. حاول مرة أخرى.',
+        )));
+      }
     }
   }
 
   Future<void> pharmacyStatus(bool status) async {
+    // آخر بيانات معروضة (من الحالة الحالية، ثم الكاش)
+    final current = state is PharmacySuccess
+        ? (state as PharmacySuccess).pharmacy
+        : await _readCache();
+
     try {
       await repository.pharmacyStatus(status);
 
-      final cachedPharmacy = await storage.read(
-        key: 'pharmacy',
-      );
-
-      if (cachedPharmacy != null) {
-        var pharmacy = PharmacyModel.fromJson(
-          jsonDecode(cachedPharmacy),
-        );
-
-        print(pharmacy.isOpen);
-
-        pharmacy = pharmacy.copyWith(isOpen: status);
-        print(pharmacy.isOpen);
-
-        await storage.write(
-          key: 'pharmacy',
-          value: jsonEncode(pharmacy.toJson()),
-        );
-
-        emit(PharmacySuccess(pharmacy));
+      if (current != null) {
+        final updated = current.copyWith(isOpen: status);
+        await _writeCache(updated);
+        emit(PharmacySuccess(updated));
       }
     } catch (e) {
-      final cachedPharmacy = await storage.read(key: 'pharmacy');
+      final message = AppToast.getErrorMessage(
+        e,
+        fallback: 'تعذر تغيير حالة الصيدلية. حاول مرة أخرى.',
+      );
 
-      if (cachedPharmacy != null) {
-        final pharmacy = PharmacyModel.fromJson(jsonDecode(cachedPharmacy));
-        emit(
-          PharmacyActionError(
-            pharmacy,
-            AppToast.getErrorMessage(
-              e,
-              fallback: 'تعذر تغيير حالة الصيدلية. حاول مرة أخرى.',
-            ),
-          ),
-        );
-      } else {
-        emit(
-          PharmacyError(
-            AppToast.getErrorMessage(
-              e,
-              fallback: 'تعذر تغيير حالة الصيدلية. حاول مرة أخرى.',
-            ),
-          ),
-        );
-      }
+      emit(current != null
+          ? PharmacyActionError(current, message)
+          : PharmacyError(message));
     }
   }
 }

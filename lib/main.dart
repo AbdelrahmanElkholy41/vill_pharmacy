@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'core/theme/app_colors.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -87,11 +89,41 @@ class PharmacyApp extends StatelessWidget {
           title: 'صيدلية القرية',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.theme,
+          // اللغة العربية + RTL على مستوى التطبيق كله
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar')],
+          // ريسبونسف: حد أقصى لتكبير الخط + عرض أقصى للمحتوى (تابلت/لاندسكيب)
+          builder: (context, child) {
+            final mq = MediaQuery.of(context);
+            return MediaQuery(
+              data: mq.copyWith(
+                textScaler: mq.textScaler.clamp(
+                  minScaleFactor: 1.0,
+                  maxScaleFactor: 1.3,
+                ),
+              ),
+              child: ColoredBox(
+                color: AppColors.background,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 600),
+                    child: child,
+                  ),
+                ),
+              ),
+            );
+          },
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           home: AppStart(
             dio: dio,
             localDataSource: localDataSource,
             notificationService: appRouter.notificationService,
-          ),          onGenerateRoute: appRouter.generateRoute,
+          ),
+          onGenerateRoute: appRouter.generateRoute,
         );
       },
     );

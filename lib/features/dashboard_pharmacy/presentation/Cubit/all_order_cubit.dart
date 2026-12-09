@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pharmacy_app/features/dashboard_pharmacy/data/repository/repositori_imp.dart';
 import 'package:pharmacy_app/features/dashboard_pharmacy/presentation/Cubit/all_order_state.dart';
@@ -11,19 +12,14 @@ class AllOrderCubit extends Cubit<AllOrderState> {
   Timer? _timer;
   bool _isFetching = false;
 
-  AllOrderCubit({
-    required this.repositoriImp,
-  }) : super(AllOrderInitial());
+  AllOrderCubit({required this.repositoriImp}) : super(AllOrderInitial());
 
   void startPolling() {
     if (_timer != null) return;
 
-    _timer = Timer.periodic(
-      const Duration(seconds: 5),
-      (_) {
-        getAllOrders(showLoading: false);
-      },
-    );
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) {
+      getAllOrders(showLoading: false);
+    });
   }
 
   void stopPolling() {

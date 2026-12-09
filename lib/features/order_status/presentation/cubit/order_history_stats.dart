@@ -21,10 +21,7 @@ class OrderHistorySuccess extends OrderHistoryState {
   final List<OrderHistoryModel> orders;
   final Map<String, dynamic> stats;
 
-  const OrderHistorySuccess({
-    required this.orders,
-    required this.stats,
-  });
+  const OrderHistorySuccess({required this.orders, required this.stats});
 
   @override
   List<Object?> get props => [orders, stats];

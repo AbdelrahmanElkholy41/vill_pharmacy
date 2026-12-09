@@ -15,13 +15,9 @@ class RegisterFooter extends StatelessWidget {
           onPressed: () {
             context.pushReplacementNamed(Routes.login);
           },
-          child: const Text(
-            'تسجيل الدخول',
-          ),
+          child: const Text('تسجيل الدخول'),
         ),
-        const Text(
-          'لديك حساب بالفعل؟',
-        ),
+        const Text('لديك حساب بالفعل؟'),
       ],
     );
   }

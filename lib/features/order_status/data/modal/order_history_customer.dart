@@ -1,9 +1,4 @@
-enum OrderStatus {
-  onTheWay,
-  searching,
-  delivered,
-  rejected,
-}
+enum OrderStatus { onTheWay, searching, delivered, rejected }
 
 OrderStatus parseOrderStatus(String status) {
   switch (status) {
@@ -23,7 +18,6 @@ OrderStatus parseOrderStatus(String status) {
       return OrderStatus.searching;
   }
 }
-
 
 class OrderHistoryModel {
   final String id;
@@ -82,13 +76,12 @@ class OrderHistoryModel {
       acceptedBy: json['acceptedBy'] as String?,
       details: json['details'] as String? ?? '',
       prescriptionImageUrl: json['prescriptionImageUrl'] as String?,
-      hasPrescriptionImage:
-      json['hasPrescriptionImage'] as bool? ?? false,
+      hasPrescriptionImage: json['hasPrescriptionImage'] as bool? ?? false,
       status: parseOrderStatus(json['status'] as String),
       price: (json['price'] as num?)?.toDouble(),
       currency: json['currency'] as String? ?? 'EGP',
-      estimatedDeliveryMinutes:
-      (json['estimatedDeliveryMinutes'] as num?)?.toInt(),
+      estimatedDeliveryMinutes: (json['estimatedDeliveryMinutes'] as num?)
+          ?.toInt(),
       rejectionReason: json['rejectionReason'] as String?,
       acceptedAt: _parseDate(json['acceptedAt']),
       preparingAt: _parseDate(json['preparingAt']),
@@ -99,8 +92,8 @@ class OrderHistoryModel {
       pharmacy: json['pharmacy'] == null
           ? null
           : PharmacyInfoModel.fromJson(
-        json['pharmacy'] as Map<String, dynamic>,
-      ),
+              json['pharmacy'] as Map<String, dynamic>,
+            ),
     );
   }
 
@@ -134,6 +127,7 @@ class OrderHistoryModel {
       'pharmacy': pharmacy?.toJson(),
     };
   }
+
   String _statusToJson(OrderStatus status) {
     switch (status) {
       case OrderStatus.onTheWay:
@@ -150,17 +144,12 @@ class OrderHistoryModel {
   bool get isActive => status != OrderStatus.delivered;
 }
 
-
 class PharmacyInfoModel {
   final String id;
   final String? nameAr;
   final String? nameEn;
 
-  const PharmacyInfoModel({
-    required this.id,
-    this.nameAr,
-    this.nameEn,
-  });
+  const PharmacyInfoModel({required this.id, this.nameAr, this.nameEn});
 
   factory PharmacyInfoModel.fromJson(Map<String, dynamic> json) {
     final name = json['name'] as Map<String, dynamic>?;
@@ -175,12 +164,7 @@ class PharmacyInfoModel {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'name': {
-        'ar': nameAr,
-        'en': nameEn,
-      },
+      'name': {'ar': nameAr, 'en': nameEn},
     };
   }
 }
-
-

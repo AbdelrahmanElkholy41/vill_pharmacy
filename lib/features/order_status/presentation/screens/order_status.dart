@@ -26,24 +26,33 @@ class OrderStatusScreen extends StatelessWidget {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.arrow_forward,
-                          size: 16, color: Color(0xFF22C55E)),
+                      Icon(
+                        Icons.arrow_forward,
+                        size: 16,
+                        color: Color(0xFF22C55E),
+                      ),
                       SizedBox(width: 4),
-                      Text('رجوع',
-                          style: TextStyle(
-                              color: Color(0xFF22C55E),
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14)),
+                      Text(
+                        'رجوع',
+                        style: TextStyle(
+                          color: Color(0xFF22C55E),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 20),
                 const Center(
-                  child: Text('حالة الطلب',
-                      style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF111827))),
+                  child: Text(
+                    'حالة الطلب',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF111827),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 20),
                 // Status card
@@ -56,9 +65,10 @@ class OrderStatusScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                     boxShadow: [
                       BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 2))
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 10,
+                        offset: const Offset(0, 2),
+                      ),
                     ],
                   ),
                   child: const Column(
@@ -72,11 +82,14 @@ class OrderStatusScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text('الصيدلية المسؤولة',
-                    style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF111827))),
+                const Text(
+                  'الصيدلية المسؤولة',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF111827),
+                  ),
+                ),
                 const SizedBox(height: 12),
                 // Pharmacy card
                 const pharmacyResponsible(),

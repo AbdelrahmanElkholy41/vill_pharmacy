@@ -1,10 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-enum UserRole {
-  customer,
-  pharmacist,
-  super_admin,
-}
+enum UserRole { customer, pharmacist, super_admin }
 
 class UserEntity extends Equatable {
   final String id;
@@ -14,8 +10,8 @@ class UserEntity extends Equatable {
   final UserRole role;
   final String? address;
 
-// null لو Customer
-// فيه ID لو Pharmacist عنده Pharmacy
+  // null لو Customer
+  // فيه ID لو Pharmacist عنده Pharmacy
   final String? pharmacyId;
 
   const UserEntity({
@@ -38,24 +34,21 @@ class UserEntity extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        email,
-        name,
-        phone,
-        role,
-        pharmacyId,
-        address,
-      ];
+    id,
+    email,
+    name,
+    phone,
+    role,
+    pharmacyId,
+    address,
+  ];
 }
 
 class LoginEntity {
   final String email;
   final String password;
 
-  LoginEntity({
-    required this.email,
-    required this.password,
-  });
+  LoginEntity({required this.email, required this.password});
 }
 
 class RegisterEntity {

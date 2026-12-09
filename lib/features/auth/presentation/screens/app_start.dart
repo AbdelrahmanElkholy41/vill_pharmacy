@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,17 +45,11 @@ class AppStart extends StatelessWidget {
                 ),
               ),
             ),
-            child: Login(
-              notificationService: notificationService,
-            ),
+            child: Login(notificationService: notificationService),
           );
         }
 
-        return const Scaffold(
-          body: Center(
-            child: CircularProgressIndicator(),
-          ),
-        );
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
       },
     );
   }

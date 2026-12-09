@@ -1,9 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 class mainIage extends StatelessWidget {
-  const mainIage({
-    super.key,
-  });
+  const mainIage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -18,14 +16,19 @@ class mainIage extends StatelessWidget {
         children: [
           const Text('💊', style: TextStyle(fontSize: 52)),
           const SizedBox(height: 14),
-          const Text('يتم تجهيز الطلب',
-              style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF3B82F6))),
+          const Text(
+            'يتم تجهيز الطلب',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF3B82F6),
+            ),
+          ),
           const SizedBox(height: 6),
-          const Text('الصيدلية تحضر طلبك الآن',
-              style: TextStyle(fontSize: 13, color: Color(0xFF6B7280))),
+          const Text(
+            'الصيدلية تحضر طلبك الآن',
+            style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+          ),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

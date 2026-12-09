@@ -19,16 +19,8 @@ class OrderHistoryRemoteDatasourceImp implements OrderHistoryRemoteDatasource {
     try {
       final response = await dio.get(
         '${DioClient.baseUrl}/api/v1/orders/my',
-        queryParameters: {
-          'page': 1,
-          'limit': 15,
-          'sortOrder': 'desc',
-        },
-        options: Options(
-          headers: {
-            'Authorization': 'Bearer $token',
-          },
-        ),
+        queryParameters: {'page': 1, 'limit': 15, 'sortOrder': 'desc'},
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
 
       final data = response.data['data'] as Map<String, dynamic>;
@@ -36,9 +28,7 @@ class OrderHistoryRemoteDatasourceImp implements OrderHistoryRemoteDatasource {
 
       return items
           .map(
-            (item) => OrderHistoryModel.fromJson(
-              item as Map<String, dynamic>,
-            ),
+            (item) => OrderHistoryModel.fromJson(item as Map<String, dynamic>),
           )
           .toList();
     } on DioException {
@@ -53,11 +43,7 @@ class OrderHistoryRemoteDatasourceImp implements OrderHistoryRemoteDatasource {
     try {
       await dio.post(
         '${DioClient.baseUrl}/api/v1/orders/$orderId/delivered',
-        options: Options(
-          headers: {
-            'Authorization': 'Bearer $token',
-          },
-        ),
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
     } on DioException {
       rethrow;

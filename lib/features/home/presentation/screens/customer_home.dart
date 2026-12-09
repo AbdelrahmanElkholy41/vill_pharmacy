@@ -2,12 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:pharmacy_app/core/helpers/extensions.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widget/app_widgets.dart';
 import '../../../../core/widget/toast_message.dart';
+
 import 'package:pharmacy_app/features/auth/domain/entities/user_entity.dart';
+
 import '../../../../core/routing/routes.dart';
 import '../cubit/pharmacy_near_cubit.dart';
 import '../cubit/pharmacy_near_state.dart';
-import '../widgets/bottom_nav_bar.dart';
+import '../widgets/my_orders_tile.dart';
 import '../widgets/header.dart';
 import '../widgets/order_buttom.dart';
 import '../widgets/parmacy_card.dart';
@@ -91,22 +96,18 @@ class _PharmacyHomeScreenState extends State<CustomerHomeScreen> {
       if (!mounted) return;
 
       await context.read<PharmacyNearCubit>().getNearbyPharmacies(
-            position.latitude,
-            position.longitude,
-          );
+        position.latitude,
+        position.longitude,
+      );
     } on LocationServiceDisabledException {
       _showLocationError(
         'خدمة الموقع غير مفعلة. من فضلك فعل الموقع من إعدادات الهاتف.',
         serviceDisabled: true,
       );
     } on PermissionDeniedException {
-      _showLocationError(
-        'لم نتمكن من الوصول إلى موقعك. راجع صلاحيات التطبيق.',
-      );
+      _showLocationError('لم نتمكن من الوصول إلى موقعك. راجع صلاحيات التطبيق.');
     } catch (_) {
-      _showLocationError(
-        'حدث خطأ أثناء تحديد موقعك. حاول مرة أخرى.',
-      );
+      _showLocationError('حدث خطأ أثناء تحديد موقعك. حاول مرة أخرى.');
     } finally {
       if (mounted) {
         setState(() {
@@ -143,137 +144,104 @@ class _PharmacyHomeScreenState extends State<CustomerHomeScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(
-automaticallyImplyLeading: false,
-          actions: [
-            IconButton(
-              onPressed: () {
-                context.pushNamed(
-                  Routes.UserProfile,
-                  arguments: widget.user,
-                );
-              },
-              icon: const Icon(
-                Icons.person_2_outlined,
-                color: Colors.green,
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: const Color(0xFFF0FDF4),
+        backgroundColor: AppColors.background,
         body: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 32),
-                      const Header(),
-                      const SizedBox(height: 28),
-                      const OrderButton(),
-                      const SizedBox(height: 32),
-                      buildNearbySection(),
-                      const SizedBox(height: 20),
-                    ],
+          child: RefreshIndicator(
+            onRefresh: _getCurrentLocation,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              children: [
+                Header(
+                  name: widget.user.name,
+                  onProfile: () => context.pushNamed(
+                    Routes.UserProfile,
+                    arguments: widget.user,
                   ),
                 ),
-              ),
-              BottomNavBar(
-                context: context,
-              ),
-            ],
+                const SizedBox(height: 20),
+                const OrderButton(),
+                const SizedBox(height: 12),
+                const MyOrdersTile(),
+                const SizedBox(height: 28),
+                _buildNearbySection(),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget buildNearbySection() {
+  Widget _buildNearbySection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text(
-              'صيدليات قريبة منك',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF111827),
-              ),
-            ),
-            IconButton(
-              tooltip: 'تحديث الصيدليات',
-              onPressed: _isGettingLocation ? null : _getCurrentLocation,
-              icon: _isGettingLocation
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : const Icon(
-                      Icons.refresh,
-                      color: Colors.green,
-                    ),
-            ),
-          ],
+        SectionTitle(
+          'صيدليات قريبة منك',
+          trailing: _isGettingLocation
+              ? const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                )
+              : IconButton(
+                  tooltip: 'تحديث الصيدليات',
+                  onPressed: _getCurrentLocation,
+                  icon: const Icon(
+                    Icons.refresh_rounded,
+                    color: AppColors.primary,
+                  ),
+                ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         if (_locationMessage != null) _buildLocationError(),
         if (_isGettingLocation && _locationMessage == null)
-          const Center(
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: CircularProgressIndicator(),
-            ),
-          ),
+          const _PharmacySkeleton(),
         if (!_isGettingLocation && _locationMessage == null)
           BlocBuilder<PharmacyNearCubit, PharmacyNearState>(
             builder: (context, state) {
               if (state is PharmacyNearLoading) {
-                return const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: CircularProgressIndicator(),
-                  ),
-                );
+                return const _PharmacySkeleton();
               }
 
               if (state is PharmacyNearSuccess) {
                 final pharmacies = state.pharmacies;
 
                 if (pharmacies.isEmpty) {
-                  return _buildMessage(
-                    'لا توجد صيدليات قريبة منك',
+                  return const EmptyState(
+                    icon: Icons.storefront_outlined,
+                    title: 'مفيش صيدليات قريبة منك',
+                    subtitle: 'جرّب تحدّث الموقع، أو ابعت طلبك وهيوصل لأي صيدلية متاحة.',
                   );
                 }
 
                 return Column(
-                  children: pharmacies.map((pharmacy) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: PharmacyCard(
-                        pharmacy: pharmacy,
-                      ),
-                    );
-                  }).toList(),
+                  children: [
+                    for (final pharmacy in pharmacies) ...[
+                      PharmacyCard(pharmacy: pharmacy),
+                      const SizedBox(height: 10),
+                    ],
+                  ],
                 );
               }
 
               if (state is PharmacyNearError) {
-                return _buildMessage(
-                  AppToast.getErrorMessage(state.message),
-                  showRetry: true,
+                return ErrorState(
+                  message: AppToast.getErrorMessage(state.message),
+                  onRetry: _getCurrentLocation,
                 );
               }
 
-              return _buildMessage(
-                'اضغط على تحديث لعرض الصيدليات القريبة منك',
+              return EmptyState(
+                icon: Icons.my_location_rounded,
+                title: 'حدّد موقعك',
+                subtitle: 'عشان نعرض لك أقرب الصيدليات.',
+                actionLabel: 'تحديد الموقع',
+                onAction: _getCurrentLocation,
               );
             },
           ),
@@ -282,71 +250,54 @@ automaticallyImplyLeading: false,
   }
 
   Widget _buildLocationError() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black12),
-      ),
+    final needsSettings =
+        _locationServiceDisabled || _permissionPermanentlyDenied;
+    return AppCard(
+      borderColor: AppColors.warning.withOpacity(0.3),
+      color: AppColors.warningBg,
       child: Column(
         children: [
           const Icon(
             Icons.location_off_outlined,
-            color: Colors.orange,
+            color: AppColors.warning,
             size: 32,
           ),
           const SizedBox(height: 10),
           Text(
             _locationMessage!,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14),
+            style: const TextStyle(
+              fontSize: 14,
+              height: 1.6,
+              color: AppColors.textPrimary,
+            ),
           ),
-          const SizedBox(height: 12),
-          ElevatedButton(
-            onPressed: _isGettingLocation
-                ? null
-                : _locationServiceDisabled || _permissionPermanentlyDenied
-                    ? _openLocationSettings
-                    : _getCurrentLocation,
-            child: Text(
-              _locationServiceDisabled || _permissionPermanentlyDenied
-                  ? 'فتح الإعدادات'
-                  : 'إعادة المحاولة',
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: _isGettingLocation
+                  ? null
+                  : needsSettings
+                  ? _openLocationSettings
+                  : _getCurrentLocation,
+              child: Text(needsSettings ? 'فتح الإعدادات' : 'إعادة المحاولة'),
             ),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildMessage(
-    String message, {
-    bool showRetry = false,
-  }) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Color(0xFF6B7280),
-                fontSize: 14,
-              ),
-            ),
-            if (showRetry)
-              TextButton.icon(
-                onPressed: _getCurrentLocation,
-                icon: const Icon(Icons.refresh),
-                label: const Text('إعادة المحاولة'),
-              ),
-          ],
-        ),
-      ),
+class _PharmacySkeleton extends StatelessWidget {
+  const _PharmacySkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      height: 240,
+      child: SkeletonList(count: 3, itemHeight: 72),
     );
   }
 }

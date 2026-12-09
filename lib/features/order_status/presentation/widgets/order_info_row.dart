@@ -1,43 +1,38 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/orders_palette.dart';
 
+import '../../../../core/helpers/formatters.dart';
+import '../../../../core/widget/app_widgets.dart';
+
+/// سطر الميتا: الصيدلية · الوقت · السعر
 class OrderInfoRow extends StatelessWidget {
   final String pharmacyName;
-  final DateTime timeLabel;
+  final DateTime createdAt;
+  final double? price;
 
   const OrderInfoRow({
     super.key,
     required this.pharmacyName,
-    required this.timeLabel,
+    required this.createdAt,
+    this.price,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Wrap(
+      spacing: 16,
+      runSpacing: 8,
       children: [
-        _Item(icon: Icons.storefront_outlined, text: pharmacyName),
-        const Spacer(),
-        _Item(icon: Icons.access_time, text: "$timeLabel"),
-      ],
-    );
-  }
-}
-
-class _Item extends StatelessWidget {
-  final IconData icon;
-  final String text;
-  const _Item({required this.icon, required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14, color: OrdersPalette.primary),
-        const SizedBox(width: 4),
-        Text(text,
-            style:
-                const TextStyle(fontSize: 11, color: OrdersPalette.textMuted)),
+        InfoLine(
+          icon: Icons.storefront_outlined,
+          text: pharmacyName.isEmpty ? 'لسه ما حدش قبل الطلب' : pharmacyName,
+        ),
+        InfoLine(icon: Icons.schedule_rounded, text: Fmt.relative(createdAt)),
+        if (price != null)
+          InfoLine(
+            icon: Icons.payments_outlined,
+            text: Fmt.price(price),
+            bold: true,
+          ),
       ],
     );
   }

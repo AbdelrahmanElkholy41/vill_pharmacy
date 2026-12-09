@@ -9,15 +9,10 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource {
   final Dio dio;
   final AuthLocalDataSource localDataSource;
 
-  OrderRemoteDataSourceImpl(
-    this.dio,
-    this.localDataSource,
-  );
+  OrderRemoteDataSourceImpl(this.dio, this.localDataSource);
 
   @override
-  Future<OrderModel> createOrder(
-    CreateOrderRequestModel request,
-  ) async {
+  Future<OrderModel> createOrder(CreateOrderRequestModel request) async {
     final token = await localDataSource.getAccessToken();
 
     final formData = FormData.fromMap({
@@ -32,11 +27,7 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource {
     final response = await dio.post(
       "${DioClient.baseUrl}/api/v1/orders",
       data: formData,
-      options: Options(
-        headers: {
-          "Authorization": "Bearer $token",
-        },
-      ),
+      options: Options(headers: {"Authorization": "Bearer $token"}),
     );
 
     return OrderModel.fromJson(response.data["data"]);
@@ -48,11 +39,7 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource {
 
     final response = await dio.get(
       "${DioClient.baseUrl}/api/v1/orders/pharmacy/incoming",
-      options: Options(
-        headers: {
-          "Authorization": "Bearer $token",
-        },
-      ),
+      options: Options(headers: {"Authorization": "Bearer $token"}),
     );
 
     final List<dynamic> data = response.data["data"];
@@ -70,35 +57,19 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource {
 
     await dio.patch(
       "${DioClient.baseUrl}/api/v1/orders/$orderId/accept",
-      data: {
-        "price": price,
-        "estimatedDeliveryMinutes": deliveryTime,
-      },
-      options: Options(
-        headers: {
-          "Authorization": "Bearer $token",
-        },
-      ),
+      data: {"price": price, "estimatedDeliveryMinutes": deliveryTime},
+      options: Options(headers: {"Authorization": "Bearer $token"}),
     );
   }
 
   @override
-  Future<void> rejectOrder(
-    String orderId,
-    String reson,
-  ) async {
+  Future<void> rejectOrder(String orderId, String reson) async {
     final token = await localDataSource.getAccessToken();
 
     await dio.patch(
       "${DioClient.baseUrl}/api/v1/orders/$orderId/reject",
-      data: {
-        "rejectionReason": reson,
-      },
-      options: Options(
-        headers: {
-          "Authorization": "Bearer $token",
-        },
-      ),
+      data: {"rejectionReason": reson},
+      options: Options(headers: {"Authorization": "Bearer $token"}),
     );
   }
 
@@ -108,11 +79,7 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource {
 
     await dio.patch(
       "${DioClient.baseUrl}/api/v1/orders/$orderId/preparing",
-      options: Options(
-        headers: {
-          "Authorization": "Bearer $token",
-        },
-      ),
+      options: Options(headers: {"Authorization": "Bearer $token"}),
     );
   }
 }

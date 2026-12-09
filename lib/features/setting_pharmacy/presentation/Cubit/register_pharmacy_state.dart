@@ -18,7 +18,6 @@ class PharmacyError extends PharmacyState {
   PharmacyError(this.message);
 }
 
-
 /// An action failure that keeps the current pharmacy visible on the screen.
 class PharmacyActionError extends PharmacySuccess {
   final String message;

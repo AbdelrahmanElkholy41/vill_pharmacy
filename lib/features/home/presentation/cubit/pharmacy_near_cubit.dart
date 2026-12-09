@@ -10,21 +10,13 @@ class PharmacyNearCubit extends Cubit<PharmacyNearState> {
 
   PharmacyNearCubit(this.repository) : super(PharmacyNearInitial());
 
-  Future<void> getNearbyPharmacies(
-    double lat,
-    double lng,
-  ) async {
+  Future<void> getNearbyPharmacies(double lat, double lng) async {
     emit(PharmacyNearLoading());
 
     try {
-      final pharmacies = await repository.getNearbyPharmacy(
-        lat,
-        lng,
-      );
+      final pharmacies = await repository.getNearbyPharmacy(lat, lng);
 
-      emit(
-        PharmacyNearSuccess(pharmacies),
-      );
+      emit(PharmacyNearSuccess(pharmacies));
     } catch (e) {
       emit(
         PharmacyNearError(

@@ -1,82 +1,42 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widget/app_widgets.dart';
 import '../../../../core/theme/app_colors.dart';
 
+/// الشريط السفلي في تفاصيل الطلب: قبول (أساسي) + رفض (لو متاح).
 class OrderDecisionBar extends StatelessWidget {
   final VoidCallback onAccept;
-  final VoidCallback onReject;
+  final VoidCallback? onReject; // null = الرفض مش متاح لهذا الطلب
 
-  const OrderDecisionBar({
-    super.key,
-    required this.onAccept,
-    required this.onReject,
-  });
+  const OrderDecisionBar({super.key, required this.onAccept, this.onReject});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(top: BorderSide(color: AppColors.border)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.035),
-            blurRadius: 12,
-            offset: const Offset(0, -3),
+    return BottomActionBar(
+      child: Row(
+        children: [
+          if (onReject != null) ...[
+            Expanded(
+              child: OutlinedButton(
+                onPressed: onReject,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.danger,
+                  side: BorderSide(color: AppColors.danger.withOpacity(0.5)),
+                ),
+                child: const Text('رفض'),
+              ),
+            ),
+            const SizedBox(width: 12),
+          ],
+          Expanded(
+            flex: 2,
+            child: ElevatedButton.icon(
+              onPressed: onAccept,
+              icon: const Icon(Icons.check_rounded, size: 20),
+              label: const Text('قبول الطلب'),
+            ),
           ),
         ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Row(
-          children: [
-            Expanded(
-              flex: 3,
-              child: SizedBox(
-                height: 48,
-                child: ElevatedButton.icon(
-                  onPressed: onAccept,
-                  icon: const Icon(Icons.check_circle_outline, size: 19),
-                  label: const Text(
-                    'قبول الطلب',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 2,
-              child: SizedBox(
-                height: 48,
-                child: OutlinedButton.icon(
-                  onPressed: onReject,
-                  icon: const Icon(Icons.close_rounded, size: 18),
-                  label: const Text(
-                    'مش متوفر',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFFB42318),
-                    side: const BorderSide(color: Color(0xFFE7B7B3)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -11,21 +11,17 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   static const accessTokenKey = 'access_token';
   static const refreshTokenKey = 'refresh_token';
   static const userKey = 'user';
+  // كاش بيانات الصيدلية (بيكتبه PharmacyCubit) — لازم يتمسح مع الخروج
+  static const pharmacyKey = 'pharmacy';
 
   @override
   Future<void> saveAccessToken(String token) async {
-    await storage.write(
-      key: accessTokenKey,
-      value: token,
-    );
+    await storage.write(key: accessTokenKey, value: token);
   }
 
   @override
   Future<void> saveRefreshToken(String token) async {
-    await storage.write(
-      key: refreshTokenKey,
-      value: token,
-    );
+    await storage.write(key: refreshTokenKey, value: token);
   }
 
   @override
@@ -43,6 +39,7 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
     await storage.delete(key: accessTokenKey);
     await storage.delete(key: refreshTokenKey);
     await storage.delete(key: userKey);
+    await storage.delete(key: pharmacyKey);
   }
 
   @override

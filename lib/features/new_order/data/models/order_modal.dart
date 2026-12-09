@@ -77,9 +77,7 @@ class IncomingOrderModel {
     this.customer,
   });
 
-  factory IncomingOrderModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory IncomingOrderModel.fromJson(Map<String, dynamic> json) {
     return IncomingOrderModel(
       id: json['id'] as String,
       orderNumber: json['orderNumber'] as String,
@@ -92,8 +90,8 @@ class IncomingOrderModel {
       prescriptionImage: json['prescriptionImageUrl'] as String?,
 
       price: (json['price'] as num?)?.toDouble(),
-      estimatedDeliveryMinutes:
-          (json['estimatedDeliveryMinutes'] as num?)?.toInt(),
+      estimatedDeliveryMinutes: (json['estimatedDeliveryMinutes'] as num?)
+          ?.toInt(),
       rejectionReason: json['rejectionReason'] as String?,
       // بيانات العميل
       customer: json['customer'] is Map<String, dynamic>
@@ -122,9 +120,7 @@ class CustomerOrderModel {
     this.locationUrl,
   });
 
-  factory CustomerOrderModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory CustomerOrderModel.fromJson(Map<String, dynamic> json) {
     return CustomerOrderModel(
       id: json['id'] as String? ?? '',
       fullName: json['fullName'] as String? ?? '',
@@ -144,14 +140,9 @@ class CustomerLocationModel {
   final double? lat;
   final double? lng;
 
-  CustomerLocationModel({
-    this.lat,
-    this.lng,
-  });
+  CustomerLocationModel({this.lat, this.lng});
 
-  factory CustomerLocationModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory CustomerLocationModel.fromJson(Map<String, dynamic> json) {
     return CustomerLocationModel(
       lat: (json['lat'] as num?)?.toDouble(),
       lng: (json['lng'] as num?)?.toDouble(),

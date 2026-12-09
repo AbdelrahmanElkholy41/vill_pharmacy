@@ -15,11 +15,7 @@ class AllOrderRemoteDatasourceImp implements AllOrderRemoteDatasource {
     final token = await localDataSource.getAccessToken();
     final response = await dio.get(
       "${DioClient.baseUrl}/api/v1/orders/pharmacy/all",
-      options: Options(
-        headers: {
-          "Authorization": "Bearer $token",
-        },
-      ),
+      options: Options(headers: {"Authorization": "Bearer $token"}),
     );
 
     final List<dynamic> data = response.data["data"];

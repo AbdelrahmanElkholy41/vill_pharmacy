@@ -1,7 +1,9 @@
-
 import 'package:flutter/material.dart';
-import 'package:pharmacy_app/features/setting_pharmacy/data/models/pharmacy_modal.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widget/app_widgets.dart';
+import '../../../../core/helpers/formatters.dart';
+import '../../../setting_pharmacy/data/models/pharmacy_modal.dart';
 
 class PharmacyCard extends StatelessWidget {
   final PharmacyModel pharmacy;
@@ -9,66 +11,86 @@ class PharmacyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 2)),
-        ],
-      ),
+    final open = pharmacy.isOpen;
+    return AppCard(
+      padding: const EdgeInsets.all(14),
       child: Row(
         children: [
-          Row(
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: pharmacy.isOpen
-                      ? const Color(0xFF22C55E)
-                      : const Color(0xFFEF4444),
-                ),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                pharmacy.isOpen ? 'مفتوح' : 'مغلق',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: pharmacy.isOpen
-                      ? const Color(0xFF22C55E)
-                      : const Color(0xFFEF4444),
-                ),
-              ),
-            ],
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: open ? AppColors.primaryLight : AppColors.background,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              Icons.local_pharmacy_rounded,
+              color: open ? AppColors.primary : AppColors.textMuted,
+            ),
           ),
-          const Spacer(),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(pharmacy.name.ar,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  pharmacy.name.ar,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF111827))),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  const Text('📍', style: TextStyle(fontSize: 12)),
-                  const SizedBox(width: 2),
-                  Text(pharmacy.area,
-                      style: const TextStyle(
-                          fontSize: 12, color: Color(0xFF6B7280))),
-                  const SizedBox(width: 10),
-                ],
-              ),
-            ],
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 15,
+                      color: AppColors.textMuted,
+                    ),
+                    const SizedBox(width: 2),
+                    Expanded(
+                      child: Text(
+                        pharmacy.area.isEmpty
+                            ? 'العنوان غير متوفر'
+                            : pharmacy.area,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    if (pharmacy.rating > 0) ...[
+                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.star_rounded,
+                        size: 15,
+                        color: AppColors.gold,
+                      ),
+                      const SizedBox(width: 2),
+                      Text(
+                        Fmt.digits(pharmacy.rating.toStringAsFixed(1)),
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          StatusPill(
+            label: open ? 'مفتوح' : 'مغلق',
+            color: open ? AppColors.success : AppColors.danger,
+            background: open ? AppColors.successBg : AppColors.dangerBg,
           ),
         ],
       ),

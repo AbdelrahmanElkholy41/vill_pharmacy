@@ -16,95 +16,75 @@ class OrderDetailsScreen extends StatelessWidget {
   final IncomingOrderModel order;
   const OrderDetailsScreen({super.key, required this.order});
 
+  Future<void> _accept(BuildContext context) async {
+    final cubit = context.read<IncomeCubit>();
+    final done = await showAcceptOrderSheet(
+      context,
+      orderNumber: order.orderNumber,
+      summary: order.details,
+      onConfirm: (price, minutes) async {
+        await cubit.acceptOrder(order.id, price, minutes);
+        await cubit.prepareOrder(order.id);
+      },
+    );
+    if (done == true && context.mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _reject(BuildContext context) async {
+    final cubit = context.read<IncomeCubit>();
+    final done = await showRejectOrderSheet(
+      context,
+      orderNumber: order.orderNumber,
+      onConfirm: (reason) => cubit.rejectOrder(order.id, reason),
+    );
+    if (done == true && context.mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final customer = order.customer;
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: _buildAppBar(context),
+        appBar: AppBar(
+          title: const Text('تفاصيل الطلب'),
+          leading: IconButton(
+            tooltip: 'رجوع',
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+        ),
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const NewOrderBadge(),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            children: [
+              const NewOrderBadge(),
+              const SizedBox(height: 16),
+              // الترتيب حسب أهمية القرار: الدواء ← الروشتة ← بيانات العميل
+              OrderNotesCard(notes: order.details),
+              if (order.hasPrescriptionImage ||
+                  (order.prescriptionImage ?? '').isNotEmpty) ...[
                 const SizedBox(height: 16),
-                OrderNotesCard(notes: order.details),
-                if (order.prescriptionImage != null &&
-                    order.prescriptionImage!.trim().isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  PrescriptionImageCard(imageUrl: order.prescriptionImage),
-                ],
-                const SizedBox(height: 16),
-                OrderInfoCard(
-                  customerName: order.customer?.fullName.trim().isNotEmpty == true
-                      ? order.customer!.fullName
-                      : 'غير متاح',
-                  orderNumber: order.orderNumber,
-                  address: order.customer?.address.trim().isNotEmpty == true
-                      ? order.customer!.address
-                      : 'سيظهر العنوان بعد قبول الطلب',
-                ),
+                PrescriptionImageCard(imageUrl: order.prescriptionImage),
               ],
-            ),
+              const SizedBox(height: 16),
+              OrderInfoCard(
+                customerName: customer?.fullName ?? '',
+                orderNumber: order.orderNumber,
+                phone: customer?.phone ?? '',
+                address: customer?.address ?? '',
+              ),
+            ],
           ),
         ),
         bottomNavigationBar: OrderDecisionBar(
-          onAccept: () {
-            final incomeCubit = context.read<IncomeCubit>();
-            showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              useSafeArea: true,
-              backgroundColor: Colors.white,
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-              ),
-              builder: (_) => DialogCard(
-                orderNumber: order.orderNumber,
-                orderDetails: order.details,
-                onConfirm: (price, deliveryTime) {
-                  incomeCubit.acceptOrder(order.id, price, deliveryTime);
-                },
-              ),
-            );
-          },
-          onReject: () {
-            showDialog(
-              context: context,
-              builder: (_) => DialogCardRegict(
-                onConfirm: (reason) =>
-                    context.read<IncomeCubit>().rejectOrder(order.id, reason),
-              ),
-            );
-          },
+          onAccept: () => _accept(context),
+          // الرفض متاح للطلبات الموجهة للصيدلية فقط (زي القايمة)
+          onReject: order.isTargeted ? () => _reject(context) : null,
         ),
       ),
-    );
-  }
-
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
-    return AppBar(
-      backgroundColor: AppColors.background,
-      elevation: 0,
-      centerTitle: true,
-      foregroundColor: AppColors.textPrimary,
-      title: const Text(
-        'تفاصيل الطلب',
-        style: TextStyle(
-          fontSize: 17,
-          fontWeight: FontWeight.bold,
-          color: AppColors.textPrimary,
-        ),
-      ),
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_forward, size: 22),
-        onPressed: () => Navigator.of(context).maybePop(),
-      ),
-      shape:
-          const Border(bottom: BorderSide(color: AppColors.border, width: 1)),
     );
   }
 }

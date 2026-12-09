@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/helpers/formatters.dart';
 import '../../../../core/theme/orders_palette.dart';
 
+/// شريط "طلبك في الطريق" أعلى الكارت.
 class OrderEtaStrip extends StatelessWidget {
   final int minutes;
   const OrderEtaStrip({super.key, required this.minutes});
@@ -8,30 +11,36 @@ class OrderEtaStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: const BoxDecoration(
-        color: OrdersPalette.primary,
+        color: OrdersPalette.onTheWayBg,
         borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.local_shipping_outlined,
-              size: 16, color: Colors.white),
-          const SizedBox(width: 6),
-          const Text('طلبك في الطريق إليك',
+          const Icon(
+            Icons.local_shipping_outlined,
+            size: 18,
+            color: OrdersPalette.onTheWay,
+          ),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: Text(
+              'طلبك في الطريق إليك',
               style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700)),
-          const Spacer(),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(12),
+                color: OrdersPalette.onTheWay,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-            child: Text('خلال $minutes دقيقة',
-                style: const TextStyle(color: Colors.white, fontSize: 10)),
+          ),
+          Text(
+            'خلال ${Fmt.minutes(minutes)}',
+            style: const TextStyle(
+              color: OrdersPalette.onTheWay,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),

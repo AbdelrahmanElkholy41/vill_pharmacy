@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widget/app_widgets.dart';
 import '../../../../core/widget/toast_message.dart';
 
 import '../../data/models/order_modal.dart';
@@ -18,11 +20,7 @@ class NewOrderScreen extends StatefulWidget {
   final VoidCallback onBack;
   final VoidCallback? onOrderSent;
 
-  const NewOrderScreen({
-    super.key,
-    required this.onBack,
-    this.onOrderSent,
-  });
+  const NewOrderScreen({super.key, required this.onBack, this.onOrderSent});
 
   @override
   State<NewOrderScreen> createState() => _NewOrderScreenState();
@@ -33,10 +31,15 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
   final _imagePicker = ImagePicker();
 
   String? _selectedPharmacyId;
+  bool _sendToAll = true;
   File? _prescriptionImage;
 
-  bool get _canSubmit =>
+  bool get _hasContent =>
       _controller.text.trim().isNotEmpty || _prescriptionImage != null;
+
+  // لو اختار "صيدلية بعينها" لازم يحدد واحدة
+  bool get _canSubmit =>
+      _hasContent && (_sendToAll || _selectedPharmacyId != null);
 
   @override
   void dispose() {
@@ -47,40 +50,27 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
   Future<void> _pickPrescriptionImage() async {
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(16),
-        ),
-      ),
       builder: (context) => Directionality(
         textDirection: TextDirection.rtl,
         child: SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 8),
               ListTile(
                 leading: const Icon(
                   Icons.camera_alt_outlined,
-                  color: Color(0xFF22C55E),
+                  color: AppColors.primary,
                 ),
                 title: const Text('التقاط صورة بالكاميرا'),
-                onTap: () => Navigator.pop(
-                  context,
-                  ImageSource.camera,
-                ),
+                onTap: () => Navigator.pop(context, ImageSource.camera),
               ),
               ListTile(
                 leading: const Icon(
                   Icons.photo_library_outlined,
-                  color: Color(0xFF22C55E),
+                  color: AppColors.primary,
                 ),
                 title: const Text('اختيار من المعرض'),
-                onTap: () => Navigator.pop(
-                  context,
-                  ImageSource.gallery,
-                ),
+                onTap: () => Navigator.pop(context, ImageSource.gallery),
               ),
               const SizedBox(height: 8),
             ],
@@ -106,10 +96,10 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('تعذر فتح الكاميرا أو المعرض'),
-        ),
+      AppToast.show(
+        context,
+        message: 'تعذر فتح الكاميرا أو المعرض',
+        type: ToastType.error,
       );
     }
   }
@@ -124,12 +114,42 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
     if (!_canSubmit) return;
 
     context.read<OrderCubit>().createOrder(
-          CreateOrderRequestModel(
-            details: _controller.text.trim(),
-            pharmacyId: _selectedPharmacyId,
-            prescriptionImage: _prescriptionImage,
-          ),
-        );
+      CreateOrderRequestModel(
+        details: _controller.text.trim(),
+        pharmacyId: _sendToAll ? null : _selectedPharmacyId,
+        prescriptionImage: _prescriptionImage,
+      ),
+    );
+  }
+
+  Widget _buildDestination() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _DestinationOption(
+          icon: Icons.storefront_rounded,
+          title: 'كل الصيدليات القريبة',
+          subtitle: 'أسرع طريقة — أول صيدلية تقبل هتجهز طلبك',
+          selected: _sendToAll,
+          onTap: () => setState(() {
+            _sendToAll = true;
+            _selectedPharmacyId = null;
+          }),
+        ),
+        const SizedBox(height: 10),
+        _DestinationOption(
+          icon: Icons.person_pin_circle_outlined,
+          title: 'صيدلية بعينها',
+          subtitle: 'لو بتتعامل مع صيدلية معينة',
+          selected: !_sendToAll,
+          onTap: () => setState(() => _sendToAll = false),
+        ),
+        if (!_sendToAll) ...[
+          const SizedBox(height: 12),
+          _buildPharmaciesList(),
+        ],
+      ],
+    );
   }
 
   Widget _buildPharmaciesList() {
@@ -137,157 +157,52 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
       builder: (context, state) {
         if (state is PharmacyNearLoading) {
           return const SizedBox(
-            height: 110,
-            child: Center(
-              child: CircularProgressIndicator(),
-            ),
+            height: 160,
+            child: SkeletonList(count: 2, itemHeight: 64),
           );
         }
 
         if (state is PharmacyNearError) {
-          return SizedBox(
-            height: 110,
-            child: Center(
-              child: Text(
-                AppToast.getErrorMessage(state.message),
-                textAlign: TextAlign.center,
-              ),
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              AppToast.getErrorMessage(state.message),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.danger),
             ),
           );
         }
 
-        if (state is! PharmacyNearSuccess) {
-          return const SizedBox(
-            height: 110,
-            child: Center(
-              child: Text('لا توجد صيدليات قريبة منك'),
-            ),
-          );
-        }
-
-        final pharmacies = state.pharmacies;
+        final pharmacies = state is PharmacyNearSuccess
+            ? state.pharmacies
+            : const [];
 
         if (pharmacies.isEmpty) {
-          return const SizedBox(
-            height: 110,
-            child: Center(
-              child: Text('لا توجد صيدليات قريبة منك'),
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Text(
+              'مفيش صيدليات قريبة منك دلوقتي',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.textSecondary),
             ),
           );
         }
 
-        return SizedBox(
-          height: 110,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: pharmacies.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 10),
-            itemBuilder: (_, i) {
-              final p = pharmacies[i];
-              final sel = _selectedPharmacyId == p.id;
-
-              return GestureDetector(
+        return Column(
+          children: [
+            for (final p in pharmacies) ...[
+              _PharmacyOption(
+                name: p.name.ar,
+                area: p.area,
+                isOpen: p.isOpen,
+                selected: _selectedPharmacyId == p.id,
                 onTap: p.isOpen
-                    ? () {
-                        setState(() {
-                          _selectedPharmacyId = sel ? null : p.id;
-                        });
-                      }
+                    ? () => setState(() => _selectedPharmacyId = p.id)
                     : null,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: 145,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: sel ? const Color(0xFFDCFCE7) : Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: sel
-                          ? const Color(0xFF22C55E)
-                          : const Color(0xFFE5E7EB),
-                      width: sel ? 2 : 1,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        p.name.ar,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: p.isOpen
-                              ? const Color(0xFF111827)
-                              : const Color(0xFF9CA3AF),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          const Text(
-                            '📍',
-                            style: TextStyle(fontSize: 10),
-                          ),
-                          const SizedBox(width: 2),
-                          Expanded(
-                            child: Text(
-                              p.area,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: Color(0xFF6B7280),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          const Text(
-                            '⭐',
-                            style: TextStyle(fontSize: 10),
-                          ),
-                          const SizedBox(width: 2),
-                          Text(
-                            p.rating.toStringAsFixed(1),
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: Color(0xFF6B7280),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: p.isOpen
-                                  ? const Color(0xFF22C55E)
-                                  : const Color(0xFFEF4444),
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            p.isOpen ? 'مفتوح' : 'مغلق',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: p.isOpen
-                                  ? const Color(0xFF22C55E)
-                                  : const Color(0xFFEF4444),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ],
         );
       },
     );
@@ -298,18 +213,18 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
     return BlocConsumer<OrderCubit, OrderState>(
       listener: (context, state) {
         if (state is OrderSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('تم إرسال الطلب بنجاح'),
-            ),
-          );
+          AppToast.show(context, message: 'تم إرسال الطلب بنجاح');
 
-          widget.onOrderSent?.call();
+          if (widget.onOrderSent != null) {
+            widget.onOrderSent!.call();
+          } else {
+            Navigator.of(context).maybePop();
+          }
         } else if (state is OrderError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(AppToast.getErrorMessage(state.message)),
-            ),
+          AppToast.show(
+            context,
+            message: AppToast.getErrorMessage(state.message),
+            type: ToastType.error,
           );
         }
       },
@@ -319,162 +234,87 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
         return Directionality(
           textDirection: TextDirection.rtl,
           child: Scaffold(
-            backgroundColor: const Color(0xFFF8FAFC),
+            backgroundColor: AppColors.background,
+            appBar: AppBar(
+              title: const Text('طلب جديد'),
+              leading: IconButton(
+                tooltip: 'رجوع',
+                icon: const Icon(Icons.arrow_back_rounded),
+                onPressed: widget.onBack,
+              ),
+            ),
             body: SafeArea(
+              child: GestureDetector(
+                onTap: () => FocusScope.of(context).unfocus(),
+                behavior: HitTestBehavior.opaque,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  children: [
+                    const SectionTitle('الدواء المطلوب'),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _controller,
+                      maxLines: 4,
+                      minLines: 3,
+                      maxLength: 400,
+                      textInputAction: TextInputAction.newline,
+                      onChanged: (_) => setState(() {}),
+                      decoration: const InputDecoration(
+                        hintText: 'مثال: بانادول اكسترا، علبتين',
+                        helperText: 'اكتب الاسم والكمية لو تعرفها',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    PrescriptionUploadTile(
+                      image: _prescriptionImage,
+                      onTap: _pickPrescriptionImage,
+                      onRemove: _removeImage,
+                    ),
+                    const SizedBox(height: 28),
+                    const SectionTitle('ابعت الطلب لـ'),
+                    const SizedBox(height: 10),
+                    _buildDestination(),
+                  ],
+                ),
+              ),
+            ),
+            bottomNavigationBar: BottomActionBar(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          const SizedBox(height: 16),
-                          GestureDetector(
-                            onTap: widget.onBack,
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.arrow_forward,
-                                  size: 16,
-                                  color: Color(0xFF22C55E),
-                                ),
-                                SizedBox(width: 4),
-                                Text(
-                                  'رجوع',
-                                  style: TextStyle(
-                                    color: Color(0xFF22C55E),
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          const Center(
-                            child: Text(
-                              'طلب جديد',
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF111827),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          const Text(
-                            'تفاصيل الطلب',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF111827),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: const Color(0xFFE5E7EB),
-                              ),
-                            ),
-                            child: TextField(
-                              controller: _controller,
-                              textDirection: TextDirection.rtl,
-                              maxLines: 4,
-                              onChanged: (_) => setState(() {}),
-                              decoration: const InputDecoration(
-                                hintText: 'اكتب اسم الدواء أو تفاصيل الطلب',
-                                hintStyle: TextStyle(
-                                  color: Color(0xFFBBBBBB),
-                                  fontSize: 14,
-                                ),
-                                contentPadding: EdgeInsets.all(14),
-                                border: InputBorder.none,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          PrescriptionUploadTile(
-                            image: _prescriptionImage,
-                            onTap: _pickPrescriptionImage,
-                            onRemove: _removeImage,
-                          ),
-                          const SizedBox(height: 20),
-                          const Text(
-                            'اختر صيدلية (اختياري)',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF111827),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          _buildPharmaciesList(),
-                          const SizedBox(height: 24),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Container(
-                    color: const Color(0xFFF8FAFC),
-                    padding: const EdgeInsets.fromLTRB(
-                      16,
-                      8,
-                      16,
-                      20,
-                    ),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: (_canSubmit && !isSubmitting)
-                            ? () => _submitOrder(context)
-                            : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _canSubmit
-                              ? const Color(0xFF22C55E)
-                              : const Color(0xFFD1D5DB),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 16,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          elevation: _canSubmit ? 3 : 0,
+                  if (!_hasContent)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        'اكتب اسم الدواء أو ارفع صورة الروشتة عشان تبعت الطلب',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.textSecondary,
                         ),
-                        child: isSubmitting
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    'إرسال الطلب',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    '🚀',
-                                    style: TextStyle(fontSize: 16),
-                                  ),
-                                ],
-                              ),
                       ),
+                    )
+                  else if (!_sendToAll && _selectedPharmacyId == null)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        'اختار الصيدلية اللي هتبعتلها الطلب',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: AppButton(
+                      label: 'إرسال الطلب',
+                      icon: Icons.send_rounded,
+                      loading: isSubmitting,
+                      onPressed: _canSubmit
+                          ? () => _submitOrder(context)
+                          : null,
                     ),
                   ),
                 ],
@@ -483,6 +323,156 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _DestinationOption extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _DestinationOption({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: AppCard(
+        onTap: onTap,
+        color: selected ? AppColors.primaryBg : AppColors.surface,
+        borderColor: selected ? AppColors.primary : AppColors.border,
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: selected ? AppColors.primary : AppColors.background,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                icon,
+                color: selected ? Colors.white : AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              selected
+                  ? Icons.radio_button_checked_rounded
+                  : Icons.radio_button_off_rounded,
+              color: selected ? AppColors.primary : AppColors.textMuted,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PharmacyOption extends StatelessWidget {
+  final String name;
+  final String area;
+  final bool isOpen;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  const _PharmacyOption({
+    required this.name,
+    required this.area,
+    required this.isOpen,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    return Opacity(
+      opacity: enabled ? 1 : 0.55,
+      child: AppCard(
+        onTap: onTap,
+        color: selected ? AppColors.primaryBg : AppColors.surface,
+        borderColor: selected ? AppColors.primary : AppColors.border,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  if (area.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      area,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            StatusPill(
+              label: isOpen ? 'مفتوح' : 'مغلق',
+              color: isOpen ? AppColors.success : AppColors.danger,
+              background: isOpen ? AppColors.successBg : AppColors.dangerBg,
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+              color: selected ? AppColors.primary : AppColors.textMuted,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

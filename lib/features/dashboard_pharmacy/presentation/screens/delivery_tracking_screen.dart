@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/helpers/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widget/app_widgets.dart';
 import '../../../../core/widget/toast_message.dart';
 import '../../data/modal/all_order_modal.dart';
 import '../Cubit/all_order_cubit.dart';
@@ -26,14 +28,22 @@ class DeliveryTrackingScreen extends StatelessWidget {
           allItems = state.orders;
         }
 
-        final delivered = allItems
-            .where((order) => order.status.toLowerCase() == 'delivered')
-            .toList();
+        final delivered =
+            allItems
+                .where((order) => order.status.toLowerCase() == 'delivered')
+                .toList()
+              ..sort(
+                (a, b) => (b.deliveredAt ?? b.createdAt).compareTo(
+                  a.deliveredAt ?? a.createdAt,
+                ),
+              );
 
         final onTheWay = allItems
-            .where((order) =>
-                order.status.toLowerCase() == 'accepted' ||
-                order.status.toLowerCase() == 'preparing')
+            .where(
+              (order) =>
+                  order.status.toLowerCase() == 'accepted' ||
+                  order.status.toLowerCase() == 'preparing',
+            )
             .toList()
             .reversed
             .toList();
@@ -45,20 +55,10 @@ class DeliveryTrackingScreen extends StatelessWidget {
             child: Scaffold(
               backgroundColor: AppColors.background,
               appBar: AppBar(
-                backgroundColor: AppColors.background,
-                elevation: 0,
-                centerTitle: true,
-                foregroundColor: AppColors.textPrimary,
-                title: const Text(
-                  'متابعة التوصيل',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
+                title: const Text('متابعة التوصيل'),
                 leading: IconButton(
-                  icon: const Icon(Icons.arrow_forward, size: 22),
+                  tooltip: 'رجوع',
+                  icon: const Icon(Icons.arrow_back_rounded),
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
                 bottom: TabBar(
@@ -66,36 +66,49 @@ class DeliveryTrackingScreen extends StatelessWidget {
                   unselectedLabelColor: AppColors.textSecondary,
                   indicatorColor: AppColors.primary,
                   indicatorWeight: 3,
+                  dividerColor: AppColors.border,
+                  labelStyle: const TextStyle(
+                    fontFamily: 'IBMPlexSansArabic',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  unselectedLabelStyle: const TextStyle(
+                    fontFamily: 'IBMPlexSansArabic',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
                   tabs: [
-                    Tab(text: 'في الطريق (${onTheWay.length})'),
-                    Tab(text: 'تم التوصيل (${delivered.length})'),
+                    Tab(text: 'في الطريق (${Fmt.digits(onTheWay.length)})'),
+                    Tab(text: 'تم التوصيل (${Fmt.digits(delivered.length)})'),
                   ],
                 ),
               ),
               body: SafeArea(
                 child: Builder(
                   builder: (context) {
-                    if (state is AllOrderLoading) {
-                      return const Center(
-                        child: CircularProgressIndicator(),
+                    if (state is AllOrderError) {
+                      return ErrorState(
+                        message: 'حصل خطأ أثناء تحميل الطلبات',
+                        onRetry: () =>
+                            context.read<AllOrderCubit>().getAllOrders(),
                       );
                     }
 
-                    if (state is AllOrderError) {
-                      return const Center(
-                        child: Text('حصل خطأ أثناء تحميل الطلبات'),
-                      );
+                    if (state is AllOrderLoading || state is AllOrderInitial) {
+                      return const SkeletonList(count: 3, itemHeight: 170);
                     }
 
                     return TabBarView(
                       children: [
                         DeliveryList(
                           items: onTheWay,
-                          emptyMessage: 'لا توجد منتجات في الطريق حاليًا',
+                          emptyMessage: 'مفيش طلبات في الطريق دلوقتي',
+                          emptyIcon: Icons.delivery_dining_outlined,
                         ),
                         DeliveryList(
                           items: delivered,
-                          emptyMessage: 'لا توجد منتجات تم توصيلها بعد',
+                          emptyMessage: 'مفيش طلبات اتسلمت لسه',
+                          emptyIcon: Icons.check_circle_outline_rounded,
                         ),
                       ],
                     );

@@ -32,9 +32,7 @@ class RegisterCubit extends Cubit<RegisterState> {
         ),
       );
 
-      emit(
-        RegisterSuccess(response),
-      );
+      emit(RegisterSuccess(response));
     } catch (e) {
       emit(RegisterError(AppToast.getErrorMessage(e)));
     }

@@ -9,9 +9,7 @@ class AuthLoading extends AuthState {}
 class AuthAuthenticated extends AuthState {
   final UserEntity user;
 
-  AuthAuthenticated({
-    required this.user,
-  });
+  AuthAuthenticated({required this.user});
 }
 
 class AuthUnauthenticated extends AuthState {}

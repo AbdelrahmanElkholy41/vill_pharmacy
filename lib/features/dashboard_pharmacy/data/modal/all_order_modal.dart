@@ -55,8 +55,8 @@ class AllOrderModal {
       isTargeted: json['isTargeted'] as bool? ?? false,
       price: (json['price'] as num?)?.toDouble(),
       currency: json['currency'] as String? ?? 'EGP',
-      estimatedDeliveryMinutes:
-          (json['estimatedDeliveryMinutes'] as num?)?.toInt(),
+      estimatedDeliveryMinutes: (json['estimatedDeliveryMinutes'] as num?)
+          ?.toInt(),
       rejectionReason: json['rejectionReason'] as String?,
       customer: CustomerModel.fromJson(
         json['customer'] as Map<String, dynamic>,
@@ -104,23 +104,14 @@ class StatusLabel {
   final String ar;
   final String en;
 
-  const StatusLabel({
-    required this.ar,
-    required this.en,
-  });
+  const StatusLabel({required this.ar, required this.en});
 
   factory StatusLabel.fromJson(Map<String, dynamic> json) {
-    return StatusLabel(
-      ar: json['ar'] as String,
-      en: json['en'] as String,
-    );
+    return StatusLabel(ar: json['ar'] as String, en: json['en'] as String);
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'ar': ar,
-      'en': en,
-    };
+    return {'ar': ar, 'en': en};
   }
 }
 
@@ -149,9 +140,7 @@ class CustomerModel {
       address: json['address'] as String?,
       location: json['location'] == null
           ? null
-          : CustomerLocation.fromJson(
-              json['location'] as Map<String, dynamic>,
-            ),
+          : CustomerLocation.fromJson(json['location'] as Map<String, dynamic>),
       locationUrl: json['locationUrl'] as String?,
     );
   }
@@ -172,10 +161,7 @@ class CustomerLocation {
   final double lat;
   final double lng;
 
-  const CustomerLocation({
-    required this.lat,
-    required this.lng,
-  });
+  const CustomerLocation({required this.lat, required this.lng});
 
   factory CustomerLocation.fromJson(Map<String, dynamic> json) {
     return CustomerLocation(
@@ -185,9 +171,6 @@ class CustomerLocation {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'lat': lat,
-      'lng': lng,
-    };
+    return {'lat': lat, 'lng': lng};
   }
 }

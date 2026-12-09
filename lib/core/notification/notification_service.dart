@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -18,9 +17,9 @@ class NotificationService {
     FirebaseMessaging? messaging,
     DeviceIdService? deviceIdService,
     required NotificationRemoteDataSource remoteDataSource,
-  })  : _messaging = messaging ?? FirebaseMessaging.instance,
-        _deviceIdService = deviceIdService ?? DeviceIdService(),
-        _remoteDataSource = remoteDataSource;
+  }) : _messaging = messaging ?? FirebaseMessaging.instance,
+       _deviceIdService = deviceIdService ?? DeviceIdService(),
+       _remoteDataSource = remoteDataSource;
 
   Future<void> registerDevice() async {
     final settings = await _messaging.requestPermission(
@@ -53,35 +52,29 @@ class NotificationService {
     await _remoteDataSource.registerDevice(
       token: token,
       deviceId: deviceId,
-      platform: defaultTargetPlatform == TargetPlatform.iOS
-          ? 'ios'
-          : 'android',
+      platform: defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
     );
   }
 
   void listenToTokenRefresh() {
     if (_tokenRefreshSubscription != null) return;
 
-    _tokenRefreshSubscription = _messaging.onTokenRefresh.listen(
-          (newToken) async {
-        try {
-          await _registerToken(newToken);
-          debugPrint('FCM token refreshed and registered');
-        } catch (e) {
-          debugPrint(
-            'FCM token refresh registration failed: ${e.runtimeType}',
-          );
-        }
-      },
-    );
+    _tokenRefreshSubscription = _messaging.onTokenRefresh.listen((
+      newToken,
+    ) async {
+      try {
+        await _registerToken(newToken);
+        debugPrint('FCM token refreshed and registered');
+      } catch (e) {
+        debugPrint('FCM token refresh registration failed: ${e.runtimeType}');
+      }
+    });
   }
 
   Future<void> unregisterDevice() async {
     final deviceId = await _deviceIdService.getDeviceId();
 
-    await _remoteDataSource.unregisterDevice(
-      deviceId: deviceId,
-    );
+    await _remoteDataSource.unregisterDevice(deviceId: deviceId);
 
     debugPrint('Device unregistration completed');
   }

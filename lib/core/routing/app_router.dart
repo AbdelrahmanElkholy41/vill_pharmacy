@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../core/network/dio_client.dart';
+
 import 'package:pharmacy_app/core/routing/routes.dart';
 
 import '../../features/auth/data/datasource/auth_local_data_source_impl.dart';
@@ -57,15 +58,11 @@ class AppRouter {
   final AuthLocalDataSourceImpl authLocalDataSource;
   final DioClient dioClient;
 
-
   late final dio = dioClient.dio;
   late final notificationService = NotificationService(
     remoteDataSource: NotificationRemoteDataSourceImpl(dio),
   );
-  AppRouter({
-    required this.authLocalDataSource,
-    required this.dioClient,
-  });
+  AppRouter({required this.authLocalDataSource, required this.dioClient});
 
   Route generateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -80,10 +77,7 @@ class AppRouter {
                 ),
               ),
             ),
-            child: Login(
-              notificationService: notificationService,
-
-            ),
+            child: Login(notificationService: notificationService),
           ),
         );
 
@@ -92,17 +86,14 @@ class AppRouter {
           builder: (_) => BlocProvider(
             create: (_) => PharmacyNearCubit(
               PharmacyNearbyRepositoryImp(
-                NearByPharmacyRemotDataSourceImp(
-                  dio,
-                  authLocalDataSource,
-                ),
+                NearByPharmacyRemotDataSourceImp(dio, authLocalDataSource),
               ),
             ),
             child: CustomerHomeScreen(
               onDashboard: () {},
               onNewOrder: () {},
               onTrack: () {},
-              userRole: settings.arguments as UserRole,
+              userRole: (settings.arguments as UserEntity).role,
               user: settings.arguments as UserEntity,
             ),
           ),
@@ -129,10 +120,7 @@ class AppRouter {
             create: (_) {
               final cubit = IncomeCubit(
                 repository: OrderRepositoryImpl(
-                  OrderRemoteDataSourceImpl(
-                    dio,
-                    authLocalDataSource,
-                  ),
+                  OrderRemoteDataSourceImpl(dio, authLocalDataSource),
                 ),
               );
 
@@ -165,10 +153,7 @@ class AppRouter {
             return BlocProvider<PharmacyCubit>(
               create: (_) => PharmacyCubit(
                 repository: PharmacyRepositoryImpl(
-                  EditPharmacyRemoteDataSourceImpl(
-                    dio,
-                    authLocalDataSource,
-                  ),
+                  EditPharmacyRemoteDataSourceImpl(dio, authLocalDataSource),
                 ),
                 storage: storage,
               ),
@@ -185,10 +170,7 @@ class AppRouter {
             return BlocProvider(
               create: (_) => PharmacyCubit(
                 repository: PharmacyRepositoryImpl(
-                  EditPharmacyRemoteDataSourceImpl(
-                    dio,
-                    authLocalDataSource,
-                  ),
+                  EditPharmacyRemoteDataSourceImpl(dio, authLocalDataSource),
                 ),
                 storage: storage,
               ),
@@ -212,16 +194,11 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (_) => MultiBlocProvider(
             providers: [
-              BlocProvider<PharmacyNearCubit>.value(
-                value: pharmacyCubit,
-              ),
+              BlocProvider<PharmacyNearCubit>.value(value: pharmacyCubit),
               BlocProvider<OrderCubit>(
                 create: (_) => OrderCubit(
                   OrderRepositoryImpl(
-                    OrderRemoteDataSourceImpl(
-                      dio,
-                      authLocalDataSource,
-                    ),
+                    OrderRemoteDataSourceImpl(dio, authLocalDataSource),
                   ),
                 ),
               ),
@@ -250,10 +227,7 @@ class AppRouter {
           builder: (_) => BlocProvider(
             create: (_) => IncomeCubit(
               repository: OrderRepositoryImpl(
-                OrderRemoteDataSourceImpl(
-                  dio,
-                  authLocalDataSource,
-                ),
+                OrderRemoteDataSourceImpl(dio, authLocalDataSource),
               ),
             ),
             child: OrderDetailsScreen(
@@ -267,10 +241,7 @@ class AppRouter {
           builder: (_) => BlocProvider(
             create: (_) => AllOrderCubit(
               repositoriImp: RepositoriImp(
-                AllOrderRemoteDatasourceImp(
-                  dio,
-                  authLocalDataSource,
-                ),
+                AllOrderRemoteDatasourceImp(dio, authLocalDataSource),
               ),
             )..getAllOrders(),
             child: const DeliveryTrackingScreen(),
@@ -282,10 +253,7 @@ class AppRouter {
           builder: (_) => BlocProvider(
             create: (_) => OrderHistoryCubit(
               OrderHistoryRepoistory(
-                OrderHistoryRemoteDatasourceImp(
-                  dio,
-                  authLocalDataSource,
-                ),
+                OrderHistoryRemoteDatasourceImp(dio, authLocalDataSource),
               ),
             )..getOrderHistory(),
             child: const MyOrdersScreen(),
@@ -295,9 +263,7 @@ class AppRouter {
       default:
         return MaterialPageRoute(
           builder: (_) => Scaffold(
-            body: Center(
-              child: Text('No route defined for ${settings.name}'),
-            ),
+            body: Center(child: Text('No route defined for ${settings.name}')),
           ),
         );
     }

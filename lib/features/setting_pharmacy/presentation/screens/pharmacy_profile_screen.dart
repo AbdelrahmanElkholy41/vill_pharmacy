@@ -2,21 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widget/app_widgets.dart';
 import '../../../../core/widget/toast_message.dart';
 import '../../../user_profile/presentation/widget/logout_buttom.dart';
 import '../Cubit/register_pharmacy_cubit.dart';
 import '../Cubit/register_pharmacy_state.dart';
 import '../widgets/pharmacy_data.dart';
 import '../widgets/pharmacy_header.dart';
+import '../widgets/open_toggle_card.dart';
 import '../widgets/setting_card.dart';
 
 class PharmacyProfileScreen extends StatefulWidget {
   final VoidCallback? onLogout;
 
-  const PharmacyProfileScreen({
-    super.key,
-    this.onLogout,
-  });
+  const PharmacyProfileScreen({super.key, this.onLogout});
 
   @override
   State<PharmacyProfileScreen> createState() => _PharmacyProfileScreenState();
@@ -25,7 +24,6 @@ class PharmacyProfileScreen extends StatefulWidget {
 class _PharmacyProfileScreenState extends State<PharmacyProfileScreen> {
   bool _newOrderNotifications = false;
   bool _vibrateOnNewOrder = false;
-  bool _darkMode = false;
 
   @override
   void initState() {
@@ -49,66 +47,54 @@ class _PharmacyProfileScreenState extends State<PharmacyProfileScreen> {
         },
         builder: (context, state) {
           return Scaffold(
-            backgroundColor: AppColors.scaffoldBg,
+            backgroundColor: AppColors.background,
             appBar: _buildAppBar(context),
             body: SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 20,
-                ),
-                child: Column(
-                  children: [
-                    // Loading
-                    if (state is PharmacyLoading)
-                      const Center(
-                        child: CircularProgressIndicator(),
-                      ),
+              child: Builder(
+                builder: (context) {
+                  if (state is PharmacyError) {
+                    return ErrorState(
+                      message: 'تعذر تحميل بيانات الصيدلية',
+                      onRetry: () =>
+                          context.read<PharmacyCubit>().getPharmacy(),
+                    );
+                  }
 
-                    // Success
-                    if (state is PharmacySuccess) ...[
-                      PharmacyHeader(
-                        pharmacy: state.pharmacy,
+                  if (state is! PharmacySuccess) {
+                    return const CenteredLoader();
+                  }
+
+                  final pharmacy = state.pharmacy;
+
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    children: [
+                      PharmacyHeader(pharmacy: pharmacy),
+                      const SizedBox(height: 12),
+                      PharmacyOpenToggleCard(
+                        isOpen: pharmacy.isOpen,
+                        onChanged: (v) =>
+                            context.read<PharmacyCubit>().pharmacyStatus(v),
                       ),
                       const SizedBox(height: 16),
-                      const SizedBox(height: 20),
-                      PharmacyDataCard(
-                        pharmacy: state.pharmacy,
-                      ),
-                      const SizedBox(height: 20),
+                      PharmacyDataCard(pharmacy: pharmacy),
+                      const SizedBox(height: 16),
                       SettingsCard(
                         newOrderNotifications: _newOrderNotifications,
                         vibrateOnNewOrder: _vibrateOnNewOrder,
-                        darkMode: _darkMode,
-                        pharmacyOpen: state.pharmacy.isOpen,
-                        onNewOrderNotificationsChanged: (v) {
-                          setState(() {
-                            _newOrderNotifications = v;
-                          });
-                        },
-                        onVibrateChanged: (v) {
-                          setState(() {
-                            _vibrateOnNewOrder = v;
-                          });
-                        },
-                        onDarkModeChanged: (v) {
-                          setState(() {
-                            _darkMode = v;
-                          });
-                        },
-                        onPharmacyOpenChanged: (v) {
-                          context.read<PharmacyCubit>().pharmacyStatus(v);
-                        },
+                        pharmacyOpen: pharmacy.isOpen,
+                        onNewOrderNotificationsChanged: (v) =>
+                            setState(() => _newOrderNotifications = v),
+                        onVibrateChanged: (v) =>
+                            setState(() => _vibrateOnNewOrder = v),
+                        onPharmacyOpenChanged: (v) =>
+                            context.read<PharmacyCubit>().pharmacyStatus(v),
                       ),
+                      const SizedBox(height: 24),
+                      const LogoutButton(),
                     ],
-
-                    const SizedBox(height: 24),
-
-                    LogoutButton(),
-
-                    const SizedBox(height: 12),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           );
@@ -119,32 +105,11 @@ class _PharmacyProfileScreenState extends State<PharmacyProfileScreen> {
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
-      backgroundColor: AppColors.primary,
-      elevation: 0,
-      centerTitle: true,
-      title: const Text(
-        'بروفايل الصيدلية',
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      leading: TextButton.icon(
-        onPressed: () {
-          Navigator.of(context).maybePop();
-        },
-        icon: const Icon(
-          Icons.arrow_back,
-          color: Colors.white,
-          size: 18,
-        ),
-        label: const Text(
-          '',
-          style: TextStyle(
-            color: Colors.white,
-          ),
-        ),
+      title: const Text('بروفايل الصيدلية'),
+      leading: IconButton(
+        tooltip: 'رجوع',
+        icon: const Icon(Icons.arrow_back_rounded),
+        onPressed: () => Navigator.of(context).maybePop(),
       ),
     );
   }

@@ -9,9 +9,7 @@ import 'income_state.dart';
 class IncomeCubit extends Cubit<IncomeState> {
   final OrderRepositoryImpl repository;
 
-  IncomeCubit({
-    required this.repository,
-  }) : super(IncomeInitial());
+  IncomeCubit({required this.repository}) : super(IncomeInitial());
 
   Timer? _timer;
   bool _isFetching = false;
@@ -79,12 +77,9 @@ class IncomeCubit extends Cubit<IncomeState> {
   void startPolling() {
     if (_timer != null) return;
 
-    _timer = Timer.periodic(
-      const Duration(seconds: 5),
-      (_) {
-        getOrders(showLoading: false);
-      },
-    );
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) {
+      getOrders(showLoading: false);
+    });
   }
 
   void stopPolling() {

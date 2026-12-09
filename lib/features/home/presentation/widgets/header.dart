@@ -1,45 +1,73 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
+/// ترحيب + زر البروفايل.
 class Header extends StatelessWidget {
-  const Header({super.key});
+  final String name;
+  final VoidCallback onProfile;
+
+  const Header({super.key, required this.name, required this.onProfile});
+
+  String get _firstName {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    return parts.isEmpty || parts.first.isEmpty ? '' : parts.first;
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Row(
       children: [
-        Container(
-          width: 72,
-          height: 72,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.green.withOpacity(0.15),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.asset('assets/logo.png', width: 44, height: 44),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'صيدلية القرية',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                _firstName.isEmpty ? 'أهلاً بيك' : 'أهلاً يا $_firstName',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ],
           ),
-          child: const Center(
-            child: Text('💊', style: TextStyle(fontSize: 36)),
-          ),
         ),
-        const SizedBox(height: 16),
-        const Text(
-          'صيدلية القرية',
-          style: TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF14532D),
-          ),
-        ),
-        const SizedBox(height: 6),
-        const Text(
-          'خدمة توصيل الأدوية',
-          style: TextStyle(
-            fontSize: 14,
-            color: Color(0xFF6B7280),
+        Semantics(
+          button: true,
+          label: 'حسابي',
+          child: InkWell(
+            onTap: onProfile,
+            customBorder: const CircleBorder(),
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.border),
+              ),
+              child: const Icon(
+                Icons.person_outline_rounded,
+                color: AppColors.primary,
+              ),
+            ),
           ),
         ),
       ],

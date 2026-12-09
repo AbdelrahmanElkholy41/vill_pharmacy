@@ -1,10 +1,13 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../../setting_pharmacy/presentation/widgets/section_card.dart';
 import '../../../setting_pharmacy/presentation/widgets/setting_row.dart';
 
+/// ملحوظة: القيم هنا محلية فقط (مش بتتحفظ ولا بتأثر على التطبيق).
+/// اربطها بالـ backend / SharedPreferences قبل ما تبقى ظاهرة للمستخدم.
 class SettingsCard extends StatefulWidget {
+  const SettingsCard({super.key});
+
   @override
   State<SettingsCard> createState() => SettingsCardState();
 }
@@ -12,7 +15,6 @@ class SettingsCard extends StatefulWidget {
 class SettingsCardState extends State<SettingsCard> {
   bool notifications = false;
   bool shareLocation = false;
-  bool nightMode = false;
 
   @override
   Widget build(BuildContext context) {
@@ -21,24 +23,19 @@ class SettingsCardState extends State<SettingsCard> {
       child: Column(
         children: [
           SettingRow(
-            icon: Icons.notifications_none,
+            icon: Icons.notifications_none_rounded,
             label: 'الإشعارات',
+            subtitle: 'تنبيه لما حالة طلبك تتغير',
             value: notifications,
             onChanged: (v) => setState(() => notifications = v),
           ),
-          const Divider(height: 24),
+          const Divider(height: 8),
           SettingRow(
             icon: Icons.location_on_outlined,
             label: 'مشاركة الموقع',
+            subtitle: 'لعرض أقرب الصيدليات ليك',
             value: shareLocation,
             onChanged: (v) => setState(() => shareLocation = v),
-          ),
-          const Divider(height: 24),
-          SettingRow(
-            icon: Icons.nightlight_outlined,
-            label: 'الوضع الليلي',
-            value: nightMode,
-            onChanged: (v) => setState(() => nightMode = v),
           ),
         ],
       ),

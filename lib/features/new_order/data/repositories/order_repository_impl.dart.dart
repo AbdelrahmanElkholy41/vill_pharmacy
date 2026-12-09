@@ -6,9 +6,7 @@ class OrderRepositoryImpl {
 
   OrderRepositoryImpl(this.remoteDataSource);
 
-  Future<OrderModel> createOrder(
-    CreateOrderRequestModel request,
-  ) async {
+  Future<OrderModel> createOrder(CreateOrderRequestModel request) async {
     return await remoteDataSource.createOrder(request);
   }
 
@@ -17,7 +15,10 @@ class OrderRepositoryImpl {
   }
 
   Future<void> acceptOrder(
-      String orderId, double price, int deliveryTime) async {
+    String orderId,
+    double price,
+    int deliveryTime,
+  ) async {
     return await remoteDataSource.acceptOrder(orderId, price, deliveryTime);
   }
 

@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import 'app_card.dart';
+import '../../../../core/widget/app_widgets.dart';
 
-/// ============================================================
-/// بطاقة "تفاصيل الطلب" (النص الحر من العميل)
-/// ============================================================
+/// بطاقة "الدواء المطلوب" (النص اللي كتبه العميل) — أهم معلومة لقرار الصيدلي.
 class OrderNotesCard extends StatelessWidget {
   final String notes;
 
@@ -13,31 +11,37 @@ class OrderNotesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final empty = notes.trim().isEmpty;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Row(
             children: [
-              Icon(Icons.notes_rounded, size: 18, color: AppColors.primary),
+              Icon(
+                Icons.medication_outlined,
+                size: 20,
+                color: AppColors.primary,
+              ),
               SizedBox(width: 8),
               Text(
-                'تفاصيل الطلب',
+                'الدواء المطلوب',
                 style: TextStyle(
                   fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 10),
           Text(
-            notes.isEmpty ? 'لا توجد تفاصيل إضافية لهذا الطلب.' : notes,
-            style: const TextStyle(
-              fontSize: 13.5,
+            empty ? 'العميل أرفق صورة روشتة بدون وصف مكتوب.' : notes,
+            style: TextStyle(
+              fontSize: empty ? 14 : 18,
               height: 1.6,
-              color: AppColors.textSecondary,
+              fontWeight: empty ? FontWeight.w400 : FontWeight.w700,
+              color: empty ? AppColors.textSecondary : AppColors.textPrimary,
             ),
           ),
         ],

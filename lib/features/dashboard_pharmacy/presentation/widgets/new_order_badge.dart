@@ -1,30 +1,31 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
+/// شريط حالة أعلى تفاصيل الطلب: "بانتظار قرارك".
 class NewOrderBadge extends StatelessWidget {
   const NewOrderBadge({super.key});
 
   @override
   Widget build(BuildContext context) {
-    const color = Color(0xFF1769AA);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFEAF3FB),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFC9DFF2)),
+        color: AppColors.infoBg,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
       ),
       child: const Row(
         children: [
-          Icon(Icons.hourglass_top_rounded, color: color, size: 20),
+          Icon(Icons.hourglass_top_rounded, color: AppColors.info, size: 20),
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'طلب جديد — بانتظار قرارك',
+              'بانتظار قرارك',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: color,
+                color: AppColors.info,
               ),
             ),
           ),

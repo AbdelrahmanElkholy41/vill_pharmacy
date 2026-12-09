@@ -6,35 +6,57 @@ import '../../../../core/routing/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/Cubit/auth_cubit.dart';
 
+/// زر تسجيل الخروج + تأكيد قبل التنفيذ.
 class LogoutButton extends StatelessWidget {
+  const LogoutButton({super.key});
+
+  static Future<void> confirmAndLogout(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('تسجيل الخروج'),
+          content: const Text('متأكد إنك عايز تخرج من حسابك؟'),
+          actionsAlignment: MainAxisAlignment.end,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('إلغاء'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+              child: const Text('خروج'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (ok != true || !context.mounted) return;
+
+    await context.read<AuthCubit>().logout();
+    if (context.mounted) {
+      context.pushNamedAndRemoveUntil(
+        Routes.login,
+        predicate: (route) => false,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 48,
       child: OutlinedButton.icon(
-        onPressed: () async {
-          await context.read<AuthCubit>().logout();
-          if (context.mounted) {
-            context.pushNamedAndRemoveUntil(
-              Routes.login,
-              predicate: (route) => false,
-            );
-          }
-        },
+        onPressed: () => confirmAndLogout(context),
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.red,
-          side: const BorderSide(color: AppColors.red),
-          backgroundColor: AppColors.red.withOpacity(0.05),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          foregroundColor: AppColors.danger,
+          side: const BorderSide(color: AppColors.danger, width: 1.2),
         ),
-        icon: const Icon(Icons.logout_rounded, size: 18),
-        label: const Text(
-          'تسجيل الخروج',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-        ),
+        icon: const Icon(Icons.logout_rounded, size: 20),
+        label: const Text('تسجيل الخروج'),
       ),
     );
   }

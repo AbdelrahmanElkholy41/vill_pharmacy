@@ -18,14 +18,15 @@ class RegisterScreen extends StatelessWidget {
     return BlocConsumer<RegisterCubit, RegisterState>(
       listener: (context, state) {
         if (state is RegisterSuccess) {
-          context.pushNamed(
-            Routes.RoleGeta,
-            arguments: state.response.user,
-          );
+          context.pushNamed(Routes.RoleGeta, arguments: state.response.user);
         }
 
         if (state is RegisterError) {
-          AppToast.show(context, message: AppToast.getErrorMessage(state.message), type: ToastType.error);
+          AppToast.show(
+            context,
+            message: AppToast.getErrorMessage(state.message),
+            type: ToastType.error,
+          );
         }
       },
       builder: (context, state) {
@@ -33,9 +34,7 @@ class RegisterScreen extends StatelessWidget {
           textDirection: TextDirection.rtl,
           child: Scaffold(
             backgroundColor: AppColors.background,
-            body: SafeArea(
-              child: RegisterForm(),
-            ),
+            body: SafeArea(child: RegisterForm()),
           ),
         );
       },

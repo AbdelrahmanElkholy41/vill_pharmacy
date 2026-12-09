@@ -2,11 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
-enum ToastType {
-  success,
-  error,
-  warning,
-}
+enum ToastType { success, error, warning }
 
 class AppToast {
   static void show(
@@ -142,8 +138,8 @@ class AppToast {
     final message = error is String
         ? error.trim()
         : error is Exception
-            ? error.toString().replaceFirst('Exception: ', '').trim()
-            : '';
+        ? error.toString().replaceFirst('Exception: ', '').trim()
+        : '';
 
     if (message.isNotEmpty) {
       // Preserve Arabic business messages produced by the application.
@@ -162,8 +158,7 @@ class AppToast {
           normalized.contains('timed out')) {
         return 'استغرق الاتصال وقتًا أطول من المعتاد. حاول مرة أخرى.';
       }
-      if (normalized.contains('401') ||
-          normalized.contains('unauthorized')) {
+      if (normalized.contains('401') || normalized.contains('unauthorized')) {
         return 'انتهت صلاحية تسجيل الدخول. سجّل الدخول مرة أخرى.';
       }
       if (normalized.contains('dioexception') ||

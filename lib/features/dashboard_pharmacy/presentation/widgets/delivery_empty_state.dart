@@ -1,41 +1,19 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widget/app_widgets.dart';
 
 class DeliveryEmptyState extends StatelessWidget {
   final String message;
+  final IconData icon;
 
-  const DeliveryEmptyState({super.key, required this.message});
+  const DeliveryEmptyState({
+    super.key,
+    required this.message,
+    this.icon = Icons.inventory_2_outlined,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: const BoxDecoration(
-              color: AppColors.primaryLight,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.inventory_2_outlined,
-              size: 38,
-              color: AppColors.primary.withOpacity(0.7),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            message,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
+    return EmptyState(icon: icon, title: message);
   }
 }

@@ -2,12 +2,16 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
+/// كارت رفع صورة الروشتة: حالة فاضية + حالة فيها معاينة.
 class PrescriptionUploadTile extends StatelessWidget {
   final File? image;
   final VoidCallback onTap;
   final VoidCallback onRemove;
 
   const PrescriptionUploadTile({
+    super.key,
     required this.image,
     required this.onTap,
     required this.onRemove,
@@ -16,43 +20,64 @@ class PrescriptionUploadTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (image != null) {
-      return Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFF22C55E)),
-        ),
-        padding: const EdgeInsets.all(10),
-        child: Row(
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        child: Stack(
           children: [
-            IconButton(
-              onPressed: onRemove,
-              icon: const Icon(Icons.close_rounded, color: Color(0xFFEF4444)),
-              tooltip: 'إزالة الصورة',
+            Image.file(
+              image!,
+              width: double.infinity,
+              height: 190,
+              fit: BoxFit.cover,
             ),
-            Expanded(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  const Text(
-                    'تم رفع الصورة ✓',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF22C55E),
+            Positioned(
+              top: 10,
+              left: 10,
+              child: Material(
+                color: Colors.black.withOpacity(0.6),
+                shape: const CircleBorder(),
+                child: InkWell(
+                  onTap: onRemove,
+                  customBorder: const CircleBorder(),
+                  child: const SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Tooltip(
+                      message: 'إزالة الصورة',
+                      child: Icon(Icons.close_rounded, color: Colors.white),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.file(
-                      image!,
-                      width: 48,
-                      height: 48,
-                      fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: 10,
+              right: 10,
+              child: Material(
+                color: Colors.black.withOpacity(0.6),
+                borderRadius: BorderRadius.circular(20),
+                child: InkWell(
+                  onTap: onTap,
+                  borderRadius: BorderRadius.circular(20),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.refresh_rounded,
+                          size: 16,
+                          color: Colors.white,
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          'تغيير الصورة',
+                          style: TextStyle(color: Colors.white, fontSize: 12),
+                        ),
+                      ],
                     ),
                   ),
-                ],
+                ),
               ),
             ),
           ],
@@ -60,30 +85,43 @@ class PrescriptionUploadTile extends StatelessWidget {
       );
     }
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
-        ),
-        child: const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.camera_alt_outlined, color: Color(0xFF6B7280), size: 20),
-            SizedBox(width: 8),
-            Text(
-              'رفع صورة روشتة',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Color(0xFF374151),
+    return Material(
+      color: AppColors.primaryBg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        side: BorderSide(color: AppColors.primary.withOpacity(0.35)),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        child: const Padding(
+          padding: EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+          child: Column(
+            children: [
+              Icon(
+                Icons.document_scanner_outlined,
+                size: 34,
+                color: AppColors.primary,
               ),
-            ),
-          ],
+              SizedBox(height: 10),
+              Text(
+                'صوّر الروشتة أو ارفعها',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+              SizedBox(height: 4),
+              Text(
+                'اختياري — بيساعد الصيدلي يجهز طلبك أسرع',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

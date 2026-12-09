@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/orders_palette.dart';
 
+import '../../../../core/helpers/formatters.dart';
+import '../../../../core/theme/app_colors.dart';
+
+/// فلاتر الطلبات (Chips).
 class OrdersTabs extends StatelessWidget {
   final int selectedIndex; // 0 = all, 1 = not delivered
   final int allCount;
@@ -17,55 +20,64 @@ class OrdersTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE6EBE8),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          _Tab(
-              label: 'كل الطلبات ($allCount)',
-              selected: selectedIndex == 0,
-              onTap: () => onChanged(0)),
-          _Tab(
-              label: 'لسه موصلتش ($pendingCount)',
-              selected: selectedIndex == 1,
-              onTap: () => onChanged(1)),
-        ],
-      ),
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _FilterChip(
+          label: 'الكل (${Fmt.digits(allCount)})',
+          selected: selectedIndex == 0,
+          onTap: () => onChanged(0),
+        ),
+        _FilterChip(
+          label: 'لسه موصلتش (${Fmt.digits(pendingCount)})',
+          selected: selectedIndex == 1,
+          onTap: () => onChanged(1),
+        ),
+      ],
     );
   }
 }
 
-class _Tab extends StatelessWidget {
+class _FilterChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  const _Tab(
-      {required this.label, required this.selected, required this.onTap});
+
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: selected ? Colors.white : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? AppColors.primary : Colors.white,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: selected ? AppColors.primary : AppColors.border,
           ),
-          alignment: Alignment.center,
-          child: Text(label,
+        ),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const StadiumBorder(),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 40),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            alignment: Alignment.center,
+            child: Text(
+              label,
               style: TextStyle(
-                fontSize: 12,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color:
-                    selected ? OrdersPalette.textDark : OrdersPalette.textMuted,
-              )),
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: selected ? Colors.white : AppColors.textPrimary,
+              ),
+            ),
+          ),
         ),
       ),
     );

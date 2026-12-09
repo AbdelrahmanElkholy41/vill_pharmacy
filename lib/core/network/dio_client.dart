@@ -45,7 +45,8 @@ class DioClient {
         onRequest: (options, handler) async {
           final path = options.path;
 
-          final isAuthRequest = path.contains('/auth/login') ||
+          final isAuthRequest =
+              path.contains('/auth/login') ||
               path.contains('/auth/register') ||
               path.contains('/auth/refresh');
 

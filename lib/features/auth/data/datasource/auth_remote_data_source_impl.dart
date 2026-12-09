@@ -15,10 +15,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<AuthResponseModel> login(LoginRequestModel request) async {
     final response = await dio.post(
       '${DioClient.baseUrl}/api/v1/auth/login',
-      data: {
-        'email': request.email,
-        'password': request.password,
-      },
+      data: {'email': request.email, 'password': request.password},
     );
 
     return AuthResponseModel.fromJson(response.data);
@@ -28,11 +25,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<void> logout(String token) async {
     await dio.post(
       '${DioClient.baseUrl}api/v1/auth/logout',
-      options: Options(
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
-      ),
+      options: Options(headers: {'Authorization': 'Bearer $token'}),
     );
   }
 

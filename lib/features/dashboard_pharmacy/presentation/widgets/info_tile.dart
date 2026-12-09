@@ -6,28 +6,31 @@ class InfoTile extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
-  final TextDirection valueDirection;
+  final Widget? trailing;
+  final bool muted;
 
   const InfoTile({
     super.key,
     required this.icon,
     required this.label,
     required this.value,
-    this.valueDirection = TextDirection.rtl,
+    this.trailing,
+    this.muted = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
-          padding: const EdgeInsets.all(8),
+          width: 40,
+          height: 40,
           decoration: BoxDecoration(
             color: AppColors.primaryLight,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(icon, size: 18, color: AppColors.primary),
+          child: Icon(icon, size: 20, color: AppColors.primary),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -37,24 +40,23 @@ class InfoTile extends StatelessWidget {
               Text(
                 label,
                 style: const TextStyle(
-                    fontSize: 12, color: AppColors.textSecondary),
+                  fontSize: 12.5,
+                  color: AppColors.textSecondary,
+                ),
               ),
-              const SizedBox(height: 3),
-              Directionality(
-                textDirection: valueDirection,
-                child: Text(
-                  value,
-                  textAlign: TextAlign.start,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: muted ? AppColors.textMuted : AppColors.textPrimary,
                 ),
               ),
             ],
           ),
         ),
+        if (trailing != null) trailing!,
       ],
     );
   }

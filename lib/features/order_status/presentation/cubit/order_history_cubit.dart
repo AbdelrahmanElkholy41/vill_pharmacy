@@ -7,7 +7,7 @@ import 'order_history_stats.dart';
 class OrderHistoryCubit extends Cubit<OrderHistoryState> {
   final OrderHistoryRepoistory historyRepoistory;
   OrderHistoryCubit(this.historyRepoistory)
-      : super(const OrderHistoryInitial());
+    : super(const OrderHistoryInitial());
 
   Future<void> getOrderHistory() async {
     emit(const OrderHistoryLoading());
@@ -15,12 +15,7 @@ class OrderHistoryCubit extends Cubit<OrderHistoryState> {
     try {
       final orders = await historyRepoistory.getOrderHistory();
 
-      emit(
-        OrderHistorySuccess(
-          orders: orders,
-          stats: const {},
-        ),
-      );
+      emit(OrderHistorySuccess(orders: orders, stats: const {}));
     } catch (e) {
       emit(
         OrderHistoryFailure(
