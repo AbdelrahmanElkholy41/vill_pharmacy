@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
+import '../theme/app_colors.dart';
+
 enum ToastType { success, error, warning }
 
 class AppToast {
@@ -19,18 +21,18 @@ class AppToast {
 
     switch (type) {
       case ToastType.success:
-        backgroundColor = const Color(0xFFDCFCE7);
-        accentColor = const Color(0xFF16A34A);
+        backgroundColor = AppColors.successBg;
+        accentColor = AppColors.success;
         icon = Iconsax.tick_circle;
         break;
       case ToastType.error:
-        backgroundColor = const Color(0xFFFEE2E2);
-        accentColor = const Color(0xFFDC2626);
+        backgroundColor = AppColors.dangerBg;
+        accentColor = AppColors.danger;
         icon = Iconsax.warning_2;
         break;
       case ToastType.warning:
-        backgroundColor = const Color(0xFFFEF3C7);
-        accentColor = const Color(0xFFD97706);
+        backgroundColor = AppColors.warningBg;
+        accentColor = AppColors.warning;
         icon = Iconsax.info_circle;
         break;
     }
@@ -48,7 +50,7 @@ class AppToast {
                   message,
                   textDirection: TextDirection.rtl,
                   style: const TextStyle(
-                    color: Color(0xFF27272A),
+                    color: AppColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
@@ -84,6 +86,9 @@ class AppToast {
   static String getErrorMessage(
     Object error, {
     String fallback = 'حدث خطأ غير متوقع. حاول مرة أخرى.',
+
+    /// رسالة بديلة لـ 401. في تسجيل الدخول معناها "بيانات غلط" مش "الجلسة انتهت".
+    String? unauthorized,
   }) {
     if (error is DioException) {
       final statusCode = error.response?.statusCode;
@@ -96,11 +101,16 @@ class AppToast {
         case 400:
           return 'البيانات المدخلة غير صحيحة. راجع البيانات وحاول مرة أخرى.';
         case 401:
-          return 'انتهت صلاحية تسجيل الدخول. سجّل الدخول مرة أخرى.';
+          return unauthorized ??
+              'انتهت صلاحية تسجيل الدخول. سجّل الدخول مرة أخرى.';
         case 403:
           return 'ليس لديك صلاحية لتنفيذ هذا الإجراء.';
         case 404:
           return 'المعلومات المطلوبة غير موجودة حاليًا.';
+        case 408:
+          return 'استغرق الاتصال وقتًا أطول من المعتاد. حاول مرة أخرى.';
+        case 413:
+          return 'حجم الملف كبير جدًا. جرّب صورة أصغر.';
         case 409:
           return 'لا يمكن إتمام الطلب لأن البيانات مسجلة بالفعل أو يوجد تعارض.';
         case 422:
@@ -129,7 +139,7 @@ class AppToast {
         case DioExceptionType.unknown:
           return 'تعذر الاتصال بالخدمة حاليًا. تحقق من الإنترنت وحاول مرة أخرى.';
         case DioExceptionType.transformTimeout:
-          throw UnimplementedError();
+          return 'استغرق الاتصال وقتًا أطول من المعتاد. حاول مرة أخرى.';
       }
     }
 

@@ -25,7 +25,11 @@ class LoginCubit extends Cubit<LoginState> {
       debugPrint('LOGIN ERROR: $e');
       debugPrint('LOGIN STACKTRACE: $stackTrace');
 
-      emit(LoginError(AppToast.getErrorMessage(e)));
+      emit(LoginError(AppToast.getErrorMessage(
+        e,
+        // 401 هنا = بيانات الدخول غلط، مش انتهاء جلسة
+        unauthorized: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+      )));
     }
   }
 }

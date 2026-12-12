@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../new_order/data/models/order_modal.dart';
-import '../Cubit/income_cubit.dart';
-import '../widgets/dialog_card_accepted.dart';
-import '../widgets/dialog_card_regict.dart';
+import '../helpers/order_actions.dart';
 import '../widgets/new_order_badge.dart';
 import '../widgets/order_decision_bar.dart';
 import '../widgets/order_info_card.dart';
@@ -17,26 +14,12 @@ class OrderDetailsScreen extends StatelessWidget {
   const OrderDetailsScreen({super.key, required this.order});
 
   Future<void> _accept(BuildContext context) async {
-    final cubit = context.read<IncomeCubit>();
-    final done = await showAcceptOrderSheet(
-      context,
-      orderNumber: order.orderNumber,
-      summary: order.details,
-      onConfirm: (price, minutes) async {
-        await cubit.acceptOrder(order.id, price, minutes);
-        await cubit.prepareOrder(order.id);
-      },
-    );
+    final done = await OrderActions.accept(context, order);
     if (done == true && context.mounted) Navigator.of(context).pop();
   }
 
   Future<void> _reject(BuildContext context) async {
-    final cubit = context.read<IncomeCubit>();
-    final done = await showRejectOrderSheet(
-      context,
-      orderNumber: order.orderNumber,
-      onConfirm: (reason) => cubit.rejectOrder(order.id, reason),
-    );
+    final done = await OrderActions.reject(context, order);
     if (done == true && context.mounted) Navigator.of(context).pop();
   }
 
