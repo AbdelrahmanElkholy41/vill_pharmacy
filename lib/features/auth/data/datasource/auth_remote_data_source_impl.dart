@@ -24,7 +24,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<void> logout(String token) async {
     await dio.post(
-      '${DioClient.baseUrl}api/v1/auth/logout',
+      '${DioClient.baseUrl}/api/v1/auth/logout',
       options: Options(headers: {'Authorization': 'Bearer $token'}),
     );
   }

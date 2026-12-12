@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
@@ -12,6 +14,12 @@ class DioClient {
   late final Dio refreshDio;
 
   Future<String?>? _refreshFuture;
+
+  final _sessionExpiredController = StreamController<void>.broadcast();
+
+  /// بيصدر لما الجلسة تنتهي فعلًا (الـ refresh token مرفوض أو مفقود).
+  /// AuthCubit بيسمعه ويرجّع المستخدم لشاشة الدخول.
+  Stream<void> get onSessionExpired => _sessionExpiredController.stream;
 
   DioClient(this.localDataSource) {
     dio = Dio(
@@ -62,46 +70,74 @@ class DioClient {
         },
         onError: (error, handler) async {
           final request = error.requestOptions;
+          final path = request.path;
 
           final isUnauthorized = error.response?.statusCode == 401;
-
           final alreadyRetried = request.extra['retried'] == true;
 
-          final isRefreshRequest = request.path.contains('/auth/refresh');
+          // طلبات الـ auth نفسها مفيهاش refresh (login/register/refresh/logout)
+          final isAuthEndpoint = path.contains('/auth/refresh') ||
+              path.contains('/auth/login') ||
+              path.contains('/auth/register') ||
+              path.contains('/auth/logout');
 
-          final isLoginRequest = request.path.contains('/auth/login');
-
-          if (!isUnauthorized ||
-              alreadyRetried ||
-              isRefreshRequest ||
-              isLoginRequest) {
+          if (!isUnauthorized || alreadyRetried || isAuthEndpoint) {
             return handler.next(error);
           }
 
-          _debugLog('401 received for ${request.method} ${request.path}.');
+          _debugLog('401 received for ${request.method} $path.');
+
+          // 1) نجيب access token صالح
+          final String? token;
+          try {
+            token = await _validAccessTokenFor(request);
+          } on DioException catch (refreshError) {
+            // فشل الـ refresh بسبب الشبكة/السيرفر: نرجّع الخطأ الحقيقي
+            // مش "انتهت الجلسة" (الجلسة لسه سليمة).
+            final isNetworkProblem = refreshError.response == null;
+            return handler.next(isNetworkProblem ? refreshError : error);
+          } catch (_) {
+            return handler.next(error);
+          }
+
+          if (token == null) {
+            _debugLog('No valid access token after refresh.');
+            return handler.next(error);
+          }
+
+          // 2) نعيد الطلب الأصلي
+          request.headers['Authorization'] = 'Bearer $token';
+          request.extra['retried'] = true;
+
+          // FormData (رفع الصور) بيتقفل بعد أول إرسال، فلازم نسخة جديدة
+          final data = request.data;
+          if (data is FormData) request.data = data.clone();
 
           try {
-            final newAccessToken = await _refreshAccessToken();
-
-            if (newAccessToken == null) {
-              _debugLog('Refresh did not return a new access token.');
-              return handler.next(error);
-            }
-
-            request.headers['Authorization'] = 'Bearer $newAccessToken';
-            request.extra['retried'] = true;
-
-            _debugLog('Refresh succeeded. Retrying original request.');
+            _debugLog('Retrying original request.');
             final response = await dio.fetch(request);
-
             return handler.resolve(response);
-          } catch (refreshError) {
-            _debugLog('Refresh/retry failed (${refreshError.runtimeType}).');
-            return handler.next(error);
+          } on DioException catch (retryError) {
+            // خطأ الطلب المعاد (400/500...) هو اللي يوصل للمستخدم، مش الـ 401 القديم
+            return handler.next(retryError);
           }
         },
       ),
     );
+  }
+
+  /// لو طلب تاني جدّد الـ token بالفعل (والطلب ده اتبعت بالقديم)
+  /// نستخدم الجديد مباشرة بدل refresh تاني. وإلا نعمل refresh.
+  Future<String?> _validAccessTokenFor(RequestOptions request) async {
+    final sent = request.headers['Authorization'];
+    final current = await localDataSource.getAccessToken();
+
+    if (current != null && current.isNotEmpty && sent != 'Bearer $current') {
+      _debugLog('Token already refreshed by another request.');
+      return current;
+    }
+
+    return _refreshAccessToken();
   }
 
   Future<String?> _refreshAccessToken() async {
@@ -124,13 +160,14 @@ class DioClient {
 
     if (refreshToken == null || refreshToken.isEmpty) {
       _debugLog('No refresh token found.');
+      await _expireSession();
       return null;
     }
 
     try {
       _debugLog('Sending refresh request.');
       final response = await refreshDio.post(
-        '/auth/refresh',
+        '/api/v1/auth/refresh',
         data: {'refreshToken': refreshToken},
       );
 
@@ -155,10 +192,12 @@ class DioClient {
         throw const FormatException('Refresh response has no access token');
       }
 
-      await localDataSource.saveAccessToken(newAccessToken);
+      // الـ refresh token الأول: لو التطبيق اتقفل بينهم، الـ access القديم
+      // هيفشل ويتجدد بالـ refresh الجديد، بدل ما نخسر الجلسة.
       if (newRefreshToken != null && newRefreshToken.isNotEmpty) {
         await localDataSource.saveRefreshToken(newRefreshToken);
       }
+      await localDataSource.saveAccessToken(newAccessToken);
 
       _debugLog(
         newRefreshToken == null || newRefreshToken.isEmpty
@@ -175,9 +214,17 @@ class DioClient {
       // Only an explicit invalid/expired refresh token should clear the local
       // session. Network errors and server errors should not destroy tokens.
       if (statusCode == 401 || statusCode == 403) {
-        await localDataSource.clearTokens();
+        await _expireSession();
       }
       rethrow;
+    }
+  }
+
+  /// الجلسة انتهت فعلًا: نمسح البيانات ونبلّغ التطبيق يرجع لشاشة الدخول.
+  Future<void> _expireSession() async {
+    await localDataSource.clearTokens();
+    if (!_sessionExpiredController.isClosed) {
+      _sessionExpiredController.add(null);
     }
   }
 

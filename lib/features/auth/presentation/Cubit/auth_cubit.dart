@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/datasource/auth_local_data_source.dart';
@@ -10,7 +12,26 @@ class AuthCubit extends Cubit<AuthState> {
   final AuthLocalDataSource localDataSource;
   final LogoutUseCase logoutUseCase;
 
+  StreamSubscription<void>? _sessionSub;
+
   AuthCubit(this.localDataSource, this.logoutUseCase) : super(AuthInitial());
+
+  /// لما الـ DioClient يبلّغ إن الجلسة انتهت (refresh token مرفوض)،
+  /// نرجّع المستخدم لشاشة الدخول بدل ما يفضل يشوف أخطاء.
+  void listenToSessionExpiry(Stream<void> expired) {
+    _sessionSub?.cancel();
+    _sessionSub = expired.listen((_) {
+      if (!isClosed && state is! AuthUnauthenticated) {
+        emit(AuthUnauthenticated());
+      }
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _sessionSub?.cancel();
+    return super.close();
+  }
 
   void login(UserEntity user) {
     emit(AuthAuthenticated(user: user));

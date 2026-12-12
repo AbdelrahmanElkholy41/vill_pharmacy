@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pharmacy_app/core/helpers/extensions.dart';
 import 'package:pharmacy_app/features/auth/domain/entities/user_entity.dart';
-
 import '../../../../core/helpers/location_helper.dart';
 import '../../../../core/routing/routes.dart';
 import '../../../../core/theme/app_colors.dart';

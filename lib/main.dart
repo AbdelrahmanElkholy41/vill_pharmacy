@@ -46,7 +46,9 @@ Future<void> main() async {
             authLocalDataSource,
           ),
         ),
-      )..checkAuth(),
+      )
+        ..listenToSessionExpiry(dioClient.onSessionExpired)
+        ..checkAuth(),
       child: PharmacyApp(
         dio: dioClient.dio,
         localDataSource: authLocalDataSource,

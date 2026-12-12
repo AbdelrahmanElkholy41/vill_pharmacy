@@ -25,7 +25,11 @@ class AppStart extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AuthCubit, AuthState>(
+    return BlocConsumer<AuthCubit, AuthState>(
+      // لو الجلسة انتهت (أو خرج) وفي شاشات مفتوحة فوق، نقفلها كلها
+      listenWhen: (previous, current) => current is AuthUnauthenticated,
+      listener: (context, state) =>
+          Navigator.of(context).popUntil((route) => route.isFirst),
       builder: (context, state) {
         if (state is AuthAuthenticated) {
           return RoleGate(
