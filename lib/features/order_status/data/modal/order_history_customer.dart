@@ -1,8 +1,12 @@
+
 enum OrderStatus { onTheWay, searching, delivered, rejected }
 
 OrderStatus parseOrderStatus(String status) {
   switch (status) {
     case 'accepted':
+    case 'on_the_way':
+    case 'preparing':
+
       return OrderStatus.onTheWay;
 
     case 'pending':
@@ -15,7 +19,7 @@ OrderStatus parseOrderStatus(String status) {
       return OrderStatus.rejected;
 
     default:
-      return OrderStatus.searching;
+      return OrderStatus.delivered;
   }
 }
 
@@ -67,6 +71,7 @@ class OrderHistoryModel {
   });
 
   factory OrderHistoryModel.fromJson(Map<String, dynamic> json) {
+
     return OrderHistoryModel(
       id: json['id'] as String,
       orderNumber: json['orderNumber'] as String,
@@ -131,7 +136,9 @@ class OrderHistoryModel {
   String _statusToJson(OrderStatus status) {
     switch (status) {
       case OrderStatus.onTheWay:
+
         return 'on_the_way';
+
       case OrderStatus.searching:
         return 'searching';
       case OrderStatus.delivered:

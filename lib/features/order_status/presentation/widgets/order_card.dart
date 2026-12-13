@@ -9,10 +9,6 @@ import 'order_info_row.dart';
 import 'order_status_chip.dart';
 import 'order_timeline.dart';
 
-/// كارت طلب العميل.
-/// - الضغط على الكارت أو "التفاصيل" بيفتح المراحل (Timeline) في مكانه.
-/// - [onConfirmArrival] و [onReorder] لو null الأزرار دي مش بتظهر
-///   (عشان منعرضش زرار مش شغال).
 class OrderCard extends StatefulWidget {
   final OrderHistoryModel order;
   final VoidCallback? onConfirmArrival;
@@ -67,6 +63,7 @@ class _OrderCardState extends State<OrderCard> {
                 children: [
                   Row(
                     children: [
+                      
                       OrderStatusChip(status: order.status),
                       const Spacer(),
                       Text(

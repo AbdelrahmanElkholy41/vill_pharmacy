@@ -11,6 +11,7 @@ class OrderStatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     final (label, fg, bg, icon) = switch (status) {
       OrderStatus.searching => (
         'بندوّر على صيدلية',
