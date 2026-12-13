@@ -7,7 +7,6 @@ class RegisterUseCase {
   RegisterUseCase(this.repository);
 
   Future<AuthResponseEntity> call(RegisterEntity request) async {
-    print("REPOSITORY CALL FROM USECASE");
 
     return await repository.register(request);
   }

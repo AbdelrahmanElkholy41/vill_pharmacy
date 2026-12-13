@@ -18,6 +18,10 @@ class OrdersPalette {
   static const searching = AppColors.info;
   static const searchingBg = AppColors.infoBg;
 
+  // بيتجهز — أخضر البراند
+  static const preparing = AppColors.primary;
+  static const preparingBg = AppColors.primaryLight;
+
   // في الطريق — كهرماني
   static const onTheWay = AppColors.warning;
   static const onTheWayBg = AppColors.warningBg;

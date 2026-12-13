@@ -9,7 +9,10 @@ import '../../data/modal/all_order_modal.dart';
 class StatusCard extends StatelessWidget {
   final AllOrderModal order;
 
-  const StatusCard({super.key, required this.order});
+  /// لو متمرر، بيظهر زرار "تأكيد التسليم" على الطلبات اللي لسه في الطريق.
+  final VoidCallback? onMarkDelivered;
+
+  const StatusCard({super.key, required this.order, this.onMarkDelivered});
 
   bool get isDelivering =>
       order.status == 'accepted' || order.status == 'preparing';
@@ -129,6 +132,14 @@ class StatusCard extends StatelessWidget {
               icon: Icons.check_circle_outline_rounded,
               text: 'اتسلم ${Fmt.dateTime(order.deliveredAt!)}',
               color: AppColors.success,
+            ),
+          ],
+          if (isDelivering && onMarkDelivered != null) ...[
+            const SizedBox(height: 14),
+            ElevatedButton.icon(
+              onPressed: onMarkDelivered,
+              icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
+              label: const Text('تأكيد التسليم'),
             ),
           ],
         ],

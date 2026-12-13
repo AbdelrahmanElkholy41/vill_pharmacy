@@ -10,7 +10,6 @@ import '../Cubit/all_order_state.dart';
 import '../widgets/delivery_tab_bar.dart';
 import '../widgets/delivery_tabs_view.dart';
 
-/// متابعة التوصيل للصيدلي — تقسيم الطلبات لتابين وعرضهم.
 class DeliveryTrackingScreen extends StatelessWidget {
   const DeliveryTrackingScreen({super.key});
 

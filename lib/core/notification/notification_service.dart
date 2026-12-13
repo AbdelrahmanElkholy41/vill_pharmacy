@@ -12,6 +12,7 @@ class NotificationService {
   final NotificationRemoteDataSource _remoteDataSource;
 
   StreamSubscription<String>? _tokenRefreshSubscription;
+  StreamSubscription<RemoteMessage>? _foregroundSubscription;
 
   NotificationService({
     FirebaseMessaging? messaging,
@@ -79,7 +80,28 @@ class NotificationService {
     debugPrint('Device unregistration completed');
   }
 
+  /// إشعارات التطبيق وهو مفتوح:
+  /// - iOS: النظام بيعرض البانر.
+  /// - أندرويد: النظام مبيعرضش حاجة، فبنبلّغ [onMessage] عشان نعرضها جوه التطبيق.
+  Future<void> listenToForegroundMessages(
+    void Function(String? title, String? body) onMessage,
+  ) async {
+    await _messaging.setForegroundNotificationPresentationOptions(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+
+    await _foregroundSubscription?.cancel();
+    _foregroundSubscription = FirebaseMessaging.onMessage.listen((message) {
+      final notification = message.notification;
+      onMessage(notification?.title, notification?.body);
+    });
+  }
+
   Future<void> dispose() async {
+    await _foregroundSubscription?.cancel();
+    _foregroundSubscription = null;
     await _tokenRefreshSubscription?.cancel();
     _tokenRefreshSubscription = null;
   }

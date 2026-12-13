@@ -17,9 +17,22 @@ class MyOrdersScreen extends StatefulWidget {
 
 class _MyOrdersScreenState extends State<MyOrdersScreen> {
   int _tab = 0;
+  late final OrderHistoryCubit _cubit;
 
-  Future<void> _refreshOrders() =>
-      context.read<OrderHistoryCubit>().getOrderHistory();
+  @override
+  void initState() {
+    super.initState();
+    _cubit = context.read<OrderHistoryCubit>()..startPolling();
+  }
+
+  @override
+  void dispose() {
+    _cubit.stopPolling();
+    super.dispose();
+  }
+
+  // سحب للتحديث: من غير skeleton
+  Future<void> _refreshOrders() => _cubit.getOrderHistory(showLoading: false);
 
   @override
   Widget build(BuildContext context) {

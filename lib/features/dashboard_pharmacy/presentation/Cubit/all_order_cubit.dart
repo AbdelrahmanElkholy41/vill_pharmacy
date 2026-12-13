@@ -33,8 +33,13 @@ class AllOrderCubit extends Cubit<AllOrderState> {
     return super.close();
   }
 
-  Future<void> getAllOrders({bool showLoading = true}) async {
-    if (_isFetching || isClosed) return;
+  /// [force]: بيتجاهل حماية "في تحميل شغال" (بعد تأكيد التسليم عشان القايمة
+  /// تتحدث فورًا مش بعد التحديث الدوري).
+  Future<void> getAllOrders({
+    bool showLoading = true,
+    bool force = false,
+  }) async {
+    if ((_isFetching && !force) || isClosed) return;
 
     _isFetching = true;
 
@@ -49,11 +54,28 @@ class AllOrderCubit extends Cubit<AllOrderState> {
         emit(AllOrderSuccess(orders));
       }
     } catch (e) {
-      if (!isClosed) {
+      // التحديث الصامت لو فشل والقايمة معروضة، منمسحهاش بشاشة خطأ
+      final keepCurrentList = !showLoading && state is AllOrderSuccess;
+      if (!isClosed && !keepCurrentList) {
         emit(AllOrderError(AppToast.getErrorMessage(e)));
       }
     } finally {
       _isFetching = false;
+    }
+  }
+
+  /// الصيدلي بيأكد تسليم الطلب. بترجع null لو نجح، أو رسالة الخطأ.
+  /// (مبنعملش emit للخطأ هنا عشان القايمة المعروضة ما تتمسحش بشاشة خطأ.)
+  Future<String?> markDelivered(String orderId) async {
+    try {
+      await repositoriImp.orderDelivered(orderId);
+      await getAllOrders(showLoading: false, force: true);
+      return null;
+    } catch (e) {
+      return AppToast.getErrorMessage(
+        e,
+        fallback: 'تعذر تأكيد التسليم. حاول مرة أخرى.',
+      );
     }
   }
 }

@@ -7,4 +7,8 @@ class RepositoriImp {
   Future<List<AllOrderModal>> getAllOrders() async {
     return await allOrderRemoteDatasourceImp.getAllOrders();
   }
+
+  Future<void> orderDelivered(String orderId) async {
+    await allOrderRemoteDatasourceImp.orderDelivered(orderId);
+  }
 }

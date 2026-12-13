@@ -81,6 +81,7 @@ class Fmt {
     if (m < 60) return '${digits(m)} دقيقة';
     if (m == 60) return 'ساعة';
     if (m == 90) return 'ساعة ونص';
+    if (m == 120) return 'ساعتين';
     if (m % 60 == 0) return '${digits(m ~/ 60)} ساعات';
     return '${digits(m)} دقيقة';
   }

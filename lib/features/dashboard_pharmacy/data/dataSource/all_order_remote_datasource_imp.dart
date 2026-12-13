@@ -22,4 +22,16 @@ class AllOrderRemoteDatasourceImp implements AllOrderRemoteDatasource {
 
     return data.map((json) => AllOrderModal.fromJson(json)).toList();
   }
+
+  @override
+  Future<void> orderDelivered(String orderId) async {
+    final token = await localDataSource.getAccessToken();
+
+    // ملحوظة: باقي تحويلات الحالة (accept/reject/preparing) PATCH.
+    // لو السيرفر بيستقبل delivered بـ PATCH كمان، غيّر السطر ده.
+    await dio.patch(
+      "${DioClient.baseUrl}/api/v1/orders/$orderId/delivered",
+      options: Options(headers: {"Authorization": "Bearer $token"}),
+    );
+  }
 }

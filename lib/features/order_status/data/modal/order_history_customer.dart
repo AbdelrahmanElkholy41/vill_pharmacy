@@ -97,8 +97,8 @@ class OrderHistoryModel {
       pharmacy: json['pharmacy'] == null
           ? null
           : PharmacyInfoModel.fromJson(
-              json['pharmacy'] as Map<String, dynamic>,
-            ),
+        json['pharmacy'] as Map<String, dynamic>,
+      ),
     );
   }
 

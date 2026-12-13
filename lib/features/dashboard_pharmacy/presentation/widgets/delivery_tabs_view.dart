@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../data/modal/all_order_modal.dart';
 import 'delivery_list.dart';
 
-/// محتوى التابين: قايمة "في الطريق" وقايمة "تم التوصيل".
 class DeliveryTabsView extends StatelessWidget {
   final List<AllOrderModal> onTheWay;
   final List<AllOrderModal> delivered;

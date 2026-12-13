@@ -243,7 +243,9 @@ class AppRouter {
               repositoriImp: RepositoriImp(
                 AllOrderRemoteDatasourceImp(dio, authLocalDataSource),
               ),
-            )..getAllOrders(),
+            )
+              ..getAllOrders()
+              ..startPolling(),
             child: const DeliveryTrackingScreen(),
           ),
         );

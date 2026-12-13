@@ -4,20 +4,18 @@ import '../../../../core/helpers/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/orders_palette.dart';
 import '../../data/modal/order_history_customer.dart';
-import 'order_eta_strip.dart';
 import 'order_info_row.dart';
 import 'order_status_chip.dart';
 import 'order_timeline.dart';
 
+
 class OrderCard extends StatefulWidget {
   final OrderHistoryModel order;
-  final VoidCallback? onConfirmArrival;
   final VoidCallback? onReorder;
 
   const OrderCard({
     super.key,
     required this.order,
-    this.onConfirmArrival,
     this.onReorder,
   });
 
@@ -50,7 +48,7 @@ class _OrderCardState extends State<OrderCard> {
       ),
       child: Column(
         children: [
-          if (showEta) OrderEtaStrip(minutes: order.estimatedDeliveryMinutes!),
+
           InkWell(
             onTap: () => setState(() => _expanded = !_expanded),
             borderRadius: showEta
@@ -63,7 +61,6 @@ class _OrderCardState extends State<OrderCard> {
                 children: [
                   Row(
                     children: [
-                      
                       OrderStatusChip(status: order.status),
                       const Spacer(),
                       Text(
@@ -160,12 +157,6 @@ class _OrderCardState extends State<OrderCard> {
                         ),
                       ),
                       const Spacer(),
-                      if (order.status == OrderStatus.onTheWay &&
-                          widget.onConfirmArrival != null)
-                        ElevatedButton(
-                          onPressed: widget.onConfirmArrival,
-                          child: const Text('تأكيد الوصول'),
-                        ),
                       if (order.status == OrderStatus.delivered &&
                           widget.onReorder != null)
                         OutlinedButton.icon(

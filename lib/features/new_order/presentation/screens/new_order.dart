@@ -14,6 +14,7 @@ import '../widget/PrescriptionUploadTile.dart';
 import '../widget/destination_selector.dart';
 import '../widget/image_source_sheet.dart';
 import '../widget/medicine_field.dart';
+import '../widget/missing_address_notice.dart';
 import '../widget/new_order_bottom_bar.dart';
 
 /// شاشة طلب جديد — بتدير الحالة وبتجمّع الـ widgets فقط.
@@ -125,6 +126,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   children: [
+                    const MissingAddressNotice(),
                     const SectionTitle('الدواء المطلوب'),
                     const SizedBox(height: 10),
                     MedicineField(

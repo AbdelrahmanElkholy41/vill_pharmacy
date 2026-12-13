@@ -14,7 +14,6 @@ class OrderHistoryRemoteDatasourceImp implements OrderHistoryRemoteDatasource {
   @override
   Future<List<OrderHistoryModel>> getOrderHistory() async {
     final token = await localDataSource.getAccessToken();
-    print(token);
 
     try {
       final response = await dio.get(
@@ -31,20 +30,6 @@ class OrderHistoryRemoteDatasourceImp implements OrderHistoryRemoteDatasource {
             (item) => OrderHistoryModel.fromJson(item as Map<String, dynamic>),
           )
           .toList();
-    } on DioException {
-      rethrow;
-    }
-  }
-
-  @override
-  Future<void> orderDelivered(String orderId) async {
-    final token = await localDataSource.getAccessToken();
-
-    try {
-      await dio.post(
-        '${DioClient.baseUrl}/api/v1/orders/$orderId/delivered',
-        options: Options(headers: {'Authorization': 'Bearer $token'}),
-      );
     } on DioException {
       rethrow;
     }

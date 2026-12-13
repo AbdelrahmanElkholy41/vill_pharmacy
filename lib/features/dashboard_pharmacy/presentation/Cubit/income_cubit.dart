@@ -30,7 +30,9 @@ class IncomeCubit extends Cubit<IncomeState> {
         emit(IncomeSuccess(orders));
       }
     } catch (e) {
-      if (!isClosed) {
+      // التحديث الصامت (polling) لو فشل والقايمة معروضة، منمسحهاش بشاشة خطأ
+      final keepCurrentList = !showLoading && state is IncomeSuccess;
+      if (!isClosed && !keepCurrentList) {
         emit(IncomeError(AppToast.getErrorMessage(e)));
       }
     } finally {

@@ -27,12 +27,8 @@ class MyOrdersBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final all = [...orders]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-    // "شغال" = بيدوّر أو في الطريق (المرفوض والمسلَّم مش شغالين)
-    final pending = all
-        .where((o) =>
-            o.status == OrderStatus.searching ||
-            o.status == OrderStatus.onTheWay)
-        .toList();
+    // "شغال" = بيدوّر / بيتجهز / في الطريق (المرفوض والمسلَّم مش شغالين)
+    final pending = all.where((o) => o.isActive).toList();
 
     final visible = selectedTab == 0 ? all : pending;
 

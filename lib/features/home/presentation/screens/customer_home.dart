@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pharmacy_app/core/helpers/extensions.dart';
 import 'package:pharmacy_app/features/auth/domain/entities/user_entity.dart';
+
 import '../../../../core/helpers/location_helper.dart';
 import '../../../../core/routing/routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -10,6 +11,7 @@ import '../widgets/header.dart';
 import '../widgets/my_orders_tile.dart';
 import '../widgets/nearby_pharmacies_section.dart';
 import '../widgets/order_buttom.dart';
+
 
 class CustomerHomeScreen extends StatefulWidget {
   final VoidCallback onDashboard;

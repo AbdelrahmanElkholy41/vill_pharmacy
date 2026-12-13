@@ -27,9 +27,22 @@ class AppStart extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<AuthCubit, AuthState>(
       // لو الجلسة انتهت (أو خرج) وفي شاشات مفتوحة فوق، نقفلها كلها
-      listenWhen: (previous, current) => current is AuthUnauthenticated,
-      listener: (context, state) =>
-          Navigator.of(context).popUntil((route) => route.isFirst),
+      listenWhen: (previous, current) =>
+          current is AuthUnauthenticated ||
+          // فتح التطبيق بجلسة محفوظة (مش تسجيل دخول جديد، ده بيسجّل الجهاز بنفسه)
+          (current is AuthAuthenticated && previous is AuthLoading),
+      listener: (context, state) async {
+        if (state is AuthUnauthenticated) {
+          Navigator.of(context).popUntil((route) => route.isFirst);
+          return;
+        }
+
+        try {
+          await notificationService.registerDevice();
+        } catch (_) {
+          // الإشعارات مش لازم توقف التطبيق
+        }
+      },
       builder: (context, state) {
         if (state is AuthAuthenticated) {
           return RoleGate(

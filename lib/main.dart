@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/theme/app_colors.dart';
@@ -36,6 +37,24 @@ Future<void> main() async {
     dioClient: dioClient,
   );
 
+  final messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+  // إشعارات والتطبيق مفتوح (أندرويد مبيعرضهاش لوحده)
+  appRouter.notificationService.listenToForegroundMessages((title, body) {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    final text = [title, body].whereType<String>().join('\n');
+    if (text.isEmpty) return;
+
+    messengerKey.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(text),
+          duration: const Duration(seconds: 5),
+        ),
+      );
+  });
+
   runApp(
     BlocProvider(
       create: (_) => AuthCubit(
@@ -46,6 +65,8 @@ Future<void> main() async {
             authLocalDataSource,
           ),
         ),
+        // نلغي تسجيل الجهاز من الإشعارات قبل الخروج
+        onBeforeLogout: appRouter.notificationService.unregisterDevice,
       )
         ..listenToSessionExpiry(dioClient.onSessionExpired)
         ..checkAuth(),
@@ -53,6 +74,7 @@ Future<void> main() async {
         dio: dioClient.dio,
         localDataSource: authLocalDataSource,
         appRouter: appRouter,
+        messengerKey: messengerKey,
       ),
     ),
   );
@@ -72,12 +94,14 @@ class PharmacyApp extends StatelessWidget {
   final Dio dio;
   final AuthLocalDataSourceImpl localDataSource;
   final AppRouter appRouter;
+  final GlobalKey<ScaffoldMessengerState> messengerKey;
 
   const PharmacyApp({
     super.key,
     required this.dio,
     required this.localDataSource,
     required this.appRouter,
+    required this.messengerKey,
   });
 
   @override
@@ -90,6 +114,7 @@ class PharmacyApp extends StatelessWidget {
         return MaterialApp(
           title: 'صيدلية القرية',
           debugShowCheckedModeBanner: false,
+          scaffoldMessengerKey: messengerKey,
           theme: AppTheme.theme,
           // اللغة العربية + RTL على مستوى التطبيق كله
           locale: const Locale('ar'),

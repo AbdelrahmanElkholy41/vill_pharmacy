@@ -14,7 +14,15 @@ class AuthCubit extends Cubit<AuthState> {
 
   StreamSubscription<void>? _sessionSub;
 
-  AuthCubit(this.localDataSource, this.logoutUseCase) : super(AuthInitial());
+  /// بيتنفذ قبل الخروج (وبينتظر عشان التوكن لسه صالح) — مثلًا إلغاء تسجيل
+  /// الجهاز من الإشعارات عشان إشعارات الحساب ده مترحش لمستخدم تاني.
+  final Future<void> Function()? onBeforeLogout;
+
+  AuthCubit(
+    this.localDataSource,
+    this.logoutUseCase, {
+    this.onBeforeLogout,
+  }) : super(AuthInitial());
 
   /// لما الـ DioClient يبلّغ إن الجلسة انتهت (refresh token مرفوض)،
   /// نرجّع المستخدم لشاشة الدخول بدل ما يفضل يشوف أخطاء.
@@ -38,6 +46,11 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> logout() async {
+    try {
+      await onBeforeLogout?.call();
+    } catch (_) {
+      // best-effort: فشل إلغاء التسجيل مينفعش يمنع الخروج
+    }
     await logoutUseCase();
     emit(AuthUnauthenticated());
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/helpers/validators.dart';
 import '../../domain/entities/user_entity.dart';
 import '../Cubit/register_cubit.dart';
 
@@ -47,10 +48,10 @@ class _RegisterFormState extends State<RegisterForm> {
     context.read<RegisterCubit>().register(
       fullName: name.text.trim(),
       email: email.text.trim(),
-      phone: phone.text.trim(),
+      phone: Validators.latinDigits(phone.text.trim()),
       password: password.text,
       role: role,
-      address: address.text,
+      address: address.text.trim(),
     );
   }
 
@@ -84,17 +85,9 @@ class _RegisterFormState extends State<RegisterForm> {
               password: password,
               confirm: confirm,
               address: address,
-              passwordValidator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'من فضلك أدخل كلمة المرور';
-                }
-
-                if (value.length < 8) {
-                  return 'كلمة المرور يجب ألا تقل عن 8 أحرف';
-                }
-
-                return null;
-              },
+              // عنوان التوصيل إجباري للعميل (الصيدلي بيشوفه عشان يوصّل)
+              addressRequired: role == UserRole.customer,
+              passwordValidator: Validators.password,
               confirmPasswordValidator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'من فضلك أكد كلمة المرور';
